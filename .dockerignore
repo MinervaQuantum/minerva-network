@@ -1,0 +1,12 @@
+node_modules
+**/node_modules
+**/dist
+.git
+data
+logs
+artifacts
+build
+contracts/out
+contracts/cache
+clients/minerva-node/coregeth/build/bin
+**/.turbo

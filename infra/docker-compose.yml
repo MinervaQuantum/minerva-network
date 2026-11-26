@@ -1,0 +1,220 @@
+name: minerva-network
+
+x-node-service: &node-service
+  image: node:20
+  working_dir: /repo
+  volumes:
+    - ..:/repo
+  restart: unless-stopped
+
+x-service-env: &service-env
+  CI: "true"
+  MINERVA_NETWORK: ${MINERVA_NETWORK:-devnet}
+  MINERVA_EOA_TXS: ${MINERVA_EOA_TXS:-0}
+  MINERVA_RPC_URL: http://minerva-node:8545
+  MINERVA_DEPLOYMENTS_FILE: /repo/contracts/deployments/${MINERVA_NETWORK:-devnet}/deployments.json
+  MINERVA_FAUCET_STATUS_URL: http://faucet-api:18546/faucet/status
+  MINERVA_FAUCET_ADDRESS: ${MINERVA_FAUCET_ADDRESS:-}
+  MINERVA_INDEXER_URL: http://indexer:18549
+
+services:
+  minerva-node:
+    build:
+      context: ../clients/minerva-node/coregeth
+      dockerfile: Dockerfile
+    image: ${MINERVA_COREGETH_IMAGE:-minerva/minerva-geth:devnet}
+    entrypoint: []
+    command:
+      - sh
+      - -lc
+      - |
+        if [ ! -d /data/geth/chaindata ]; then
+          geth init --datadir=/data /genesis.json
+        fi
+        set -- geth \
+          --datadir=/data \
+          --networkid="$${MINERVA_NETWORK_ID}" \
+          --http \
+          --http.addr=0.0.0.0 \
+          --http.port=8545 \
+          --http.api=eth,net,web3,minerva,txpool,miner,admin,debug \
+          --http.corsdomain='*' \
+          --http.vhosts='*' \
+          --ws \
+          --ws.addr=0.0.0.0 \
+          --ws.port=8546 \
+          --ws.api=eth,net,web3 \
+          --mine \
+          --miner.threads="$${MINERVA_MINER_THREADS}" \
+          --miner.etherbase="$${MINERVA_MINER_ETHERBASE}" \
+          --miner.gaslimit="$${MINERVA_MINER_GASLIMIT}" \
+          --verbosity=3
+        if [ -n "$${MINERVA_P2P_NAT:-}" ]; then
+          set -- "$$@" --nat "$${MINERVA_P2P_NAT}"
+        fi
+        if [ -n "$${MINERVA_NODEKEY_FILE:-}" ]; then
+          set -- "$$@" --nodekey "$${MINERVA_NODEKEY_FILE}"
+        fi
+        if [ -n "$${MINERVA_BOOTNODES:-}" ]; then
+          set -- "$$@" --bootnodes "$${MINERVA_BOOTNODES}"
+        elif [ -n "$${MINERVA_REQUIRED_PEERS:-}" ]; then
+          set -- "$$@" --bootnodes "$${MINERVA_REQUIRED_PEERS}"
+        elif [ "$${MINERVA_DISCOVERY:-0}" != "1" ]; then
+          set -- "$$@" --nodiscover
+        fi
+        exec "$$@"
+    environment:
+      MINERVA_NETWORK: ${MINERVA_NETWORK:-devnet}
+      MINERVA_NETWORK_ID: ${MINERVA_NETWORK_ID:-77137}
+      MINERVA_EOA_TXS: ${MINERVA_EOA_TXS:-0}
+      MINERVA_DISCOVERY: ${MINERVA_DISCOVERY:-0}
+      MINERVA_BOOTNODES: ${MINERVA_BOOTNODES:-}
+      MINERVA_REQUIRED_PEERS: ${MINERVA_REQUIRED_PEERS:-}
+      MINERVA_MIN_PEERS_BEFORE_MINE: ${MINERVA_MIN_PEERS_BEFORE_MINE:-1}
+      MINERVA_P2P_NAT: ${MINERVA_P2P_NAT:-}
+      MINERVA_NODEKEY_FILE: ${MINERVA_DOCKER_NODEKEY_FILE:-}
+      MINERVA_MINER_THREADS: ${MINERVA_MINER_THREADS:-1}
+      MINERVA_MINER_ETHERBASE: ${MINERVA_MINER_ETHERBASE:-0x587292b9914D42FB8708bA2108e846609Ba23d89}
+      MINERVA_MINER_GASLIMIT: ${MINERVA_MINER_GASLIMIT:-30000000}
+    volumes:
+      - ${MINERVA_GENESIS_HOST_FILE:-../clients/minerva-node/config/minerva-devnet/genesis.json}:/genesis.json:ro
+      - ${MINERVA_NODEKEY_HOST_FILE:-../clients/minerva-node/config/minerva-devnet/genesis.json}:/nodekey:ro
+      - ../data/node/${MINERVA_NETWORK:-minerva-devnet}:/data
+    ports:
+      - "${MINERVA_NODE_RPC_PORT:-8545}:8545"
+      - "${MINERVA_NODE_WS_PORT:-8546}:8546"
+      - "${MINERVA_P2P_TCP_PORT:-30303}:30303"
+      - "${MINERVA_P2P_UDP_PORT:-30303}:30303/udp"
+    restart: unless-stopped
+    profiles: ["node", "all"]
+
+  peer-guard:
+    <<: *node-service
+    command: sh -lc "node scripts/testnet/peer-guard.mjs"
+    environment:
+      <<: *service-env
+      MINERVA_LOCAL_ADMIN_RPC_URL: http://minerva-node:8545
+      MINERVA_BOOTNODES: ${MINERVA_BOOTNODES:-}
+      MINERVA_REQUIRED_PEERS: ${MINERVA_REQUIRED_PEERS:-}
+      MINERVA_MIN_PEERS_BEFORE_MINE: ${MINERVA_MIN_PEERS_BEFORE_MINE:-1}
+      MINERVA_MINER_THREADS: ${MINERVA_MINER_THREADS:-1}
+      MINERVA_EXPECTED_CHAIN_ID: ${MINERVA_EXPECTED_CHAIN_ID:-0x164ca}
+      MINERVA_EXPECTED_GENESIS_HASH: ${MINERVA_EXPECTED_GENESIS_HASH:-0x8c422f1572daf17ff4b699c98db0b1d72a71bf9ef0f8cb926b1a15b4a3f33483}
+      MINERVA_PEER_GUARD_PUBLIC_RPC_URLS: ${MINERVA_PEER_GUARD_PUBLIC_RPC_URLS:-https://testnet.minervachain.org/rpc}
+      MINERVA_PEER_GUARD_INTERVAL_MS: ${MINERVA_PEER_GUARD_INTERVAL_MS:-15000}
+      MINERVA_PEER_GUARD_FINALITY_DEPTH: ${MINERVA_PEER_GUARD_FINALITY_DEPTH:-12}
+      MINERVA_PEER_GUARD_MAX_HEIGHT_LAG: ${MINERVA_PEER_GUARD_MAX_HEIGHT_LAG:-24}
+    depends_on:
+      - minerva-node
+    restart: unless-stopped
+    profiles: ["services", "all"]
+
+  rpc-gateway:
+    <<: *node-service
+    command: sh -lc "corepack enable && pnpm install --frozen-lockfile && pnpm rpc:start"
+    environment:
+      <<: *service-env
+      MINERVA_RPC_GATEWAY_PORT: 18545
+    ports:
+      - "${MINERVA_RPC_GATEWAY_PORT:-18545}:18545"
+    depends_on:
+      - minerva-node
+    profiles: ["services", "all"]
+
+  faucet-api:
+    <<: *node-service
+    command: sh -lc "corepack enable && pnpm install --frozen-lockfile && pnpm faucet:start"
+    environment:
+      <<: *service-env
+      MINERVA_FAUCET_PORT: 18546
+      MINERVA_FAUCET_AMOUNT_WEI: ${MINERVA_FAUCET_AMOUNT_WEI:-10000000000000000000}
+      MINERVA_FAUCET_TREASURY_MODE: ${MINERVA_FAUCET_TREASURY_MODE:-pq-native-devnet}
+      MINERVA_FAUCET_PQ_SEED: ${MINERVA_FAUCET_PQ_SEED:-}
+    ports:
+      - "${MINERVA_FAUCET_PORT:-18546}:18546"
+    depends_on:
+      - minerva-node
+    profiles: ["services", "all"]
+
+  pq-relayer-api:
+    <<: *node-service
+    command: sh -lc "corepack enable && pnpm install --frozen-lockfile && pnpm pq-relayer:start"
+    environment:
+      <<: *service-env
+      MINERVA_PQ_RELAYER_PORT: 18548
+      MINERVA_PQ_RELAYER_WAIT_FOR_RECEIPT: ${MINERVA_PQ_RELAYER_WAIT_FOR_RECEIPT:-1}
+    ports:
+      - "${MINERVA_PQ_RELAYER_PORT:-18548}:18548"
+    depends_on:
+      - minerva-node
+    profiles: ["services", "all"]
+
+  discord-verification:
+    <<: *node-service
+    command: sh -lc "corepack enable && pnpm install --frozen-lockfile && pnpm discord-verification:start"
+    environment:
+      CI: "true"
+      DISCORD_VERIFICATION_PORT: 18550
+      DISCORD_VERIFY_BOT_TOKEN: ${DISCORD_VERIFY_BOT_TOKEN:-}
+      DISCORD_VERIFY_CLIENT_ID: ${DISCORD_VERIFY_CLIENT_ID:-}
+      DISCORD_VERIFY_CLIENT_SECRET: ${DISCORD_VERIFY_CLIENT_SECRET:-}
+      DISCORD_VERIFY_GUILD_ID: ${DISCORD_VERIFY_GUILD_ID:-}
+      DISCORD_BOT_TOKEN: ${DISCORD_BOT_TOKEN:-}
+      DISCORD_CLIENT_ID: ${DISCORD_CLIENT_ID:-}
+      DISCORD_CLIENT_SECRET: ${DISCORD_CLIENT_SECRET:-}
+      DISCORD_GUILD_ID: ${DISCORD_GUILD_ID:-}
+      DISCORD_GUILD_NAME: ${DISCORD_GUILD_NAME:-Minerva}
+      DISCORD_VERIFY_PUBLIC_BASE_URL: ${DISCORD_VERIFY_PUBLIC_BASE_URL:-https://testnet.minervachain.org}
+      DISCORD_VERIFY_REDIRECT_URI: ${DISCORD_VERIFY_REDIRECT_URI:-}
+      DISCORD_VERIFY_ROLE_NAME: ${DISCORD_VERIFY_ROLE_NAME:-Verified}
+      DISCORD_SERVER_INVITE_URL: ${DISCORD_SERVER_INVITE_URL:-}
+    ports:
+      - "${DISCORD_VERIFICATION_PORT:-18550}:18550"
+    profiles: ["services", "all"]
+
+  indexer:
+    <<: *node-service
+    command: sh -lc "corepack enable && pnpm install --frozen-lockfile && pnpm indexer:start"
+    environment:
+      <<: *service-env
+      MINERVA_INDEXER_PORT: 18549
+      MINERVA_INDEXER_DATA_DIR: /data/indexer
+      MINERVA_INDEXER_POLL_MS: ${MINERVA_INDEXER_POLL_MS:-4000}
+    volumes:
+      - ..:/repo
+      - ../data/indexer/${MINERVA_NETWORK:-devnet}:/data/indexer
+    ports:
+      - "${MINERVA_INDEXER_PORT:-18549}:18549"
+    depends_on:
+      - minerva-node
+    profiles: ["services", "all"]
+
+  explorer-lite:
+    <<: *node-service
+    command: sh -lc "corepack enable && pnpm install --frozen-lockfile && pnpm explorer:start"
+    environment:
+      <<: *service-env
+      MINERVA_EXPLORER_PORT: 18547
+    ports:
+      - "${MINERVA_EXPLORER_PORT:-18547}:18547"
+    depends_on:
+      - rpc-gateway
+      - faucet-api
+      - indexer
+    profiles: ["services", "all"]
+
+  proof-pack:
+    <<: *node-service
+    command: sh -lc "corepack enable && pnpm install --frozen-lockfile && pnpm devnet:proof-pack"
+    environment:
+      <<: *service-env
+      MINERVA_RPC_GATEWAY_URL: http://rpc-gateway:18545/rpc
+      MINERVA_EXPLORER_URL: http://explorer-lite:18547
+      MINERVA_PROOF_PACK_DIR: /repo/artifacts/proofs/${MINERVA_NETWORK:-devnet}
+    depends_on:
+      - rpc-gateway
+      - faucet-api
+      - pq-relayer-api
+      - indexer
+      - explorer-lite
+    profiles: ["proofs"]

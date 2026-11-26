@@ -1,0 +1,84 @@
+name: minerva-testnet
+
+# Usage (from network/):
+#   pnpm testnet:minerva:material            # keys, bootnodes.json, .env.minerva-testnet.local
+#   pnpm testnet:minerva:preflight           # validates the material and the genesis hash
+#   docker compose -f infra/docker-compose.minerva-testnet.yml \
+#     --env-file artifacts/testnet/minerva-launch/<stamp>/.env.minerva-testnet.local up -d --build
+services:
+  minerva-node:
+    build:
+      context: ..
+      dockerfile: infra/Dockerfile.node
+    image: ${MINERVA_COREGETH_IMAGE:-minerva/minerva-geth:local}
+    restart: unless-stopped
+    environment:
+      MINERVA_NETWORK: ${MINERVA_NETWORK:-minerva-testnet}
+      MINERVA_NETWORK_ID: ${MINERVA_NETWORK_ID:-77138}
+      MINERVA_GENESIS_HASH: ${MINERVA_GENESIS_HASH:-}
+      MINERVA_BOOTNODES: ${MINERVA_BOOTNODES:-}
+      MINERVA_P2P_NAT: ${MINERVA_P2P_NAT:-}
+      MINERVA_P2P_TCP_PORT: ${MINERVA_P2P_TCP_PORT:-30303}
+      MINERVA_DISCOVERY: ${MINERVA_DISCOVERY:-1}
+      MINERVA_HTTP_API: ${MINERVA_HTTP_API:-eth,net,web3,minerva,txpool}
+      MINERVA_MINER_ETHERBASE: ${MINERVA_MINER_ETHERBASE:-}
+      MINERVA_MINER_THREADS: ${MINERVA_MINER_THREADS:-1}
+      MINERVA_NODEKEY_CONTAINER_FILE: /nodekey
+    volumes:
+      - ${MINERVA_GENESIS_HOST_FILE:-../clients/minerva-node/config/minerva-testnet/genesis.json}:/genesis.json:ro
+      - ${MINERVA_NODEKEY_HOST_FILE:-./nodekey.missing}:/nodekey:ro
+      - minerva-testnet-data:/data
+    ports:
+      - "${MINERVA_P2P_TCP_PORT:-30303}:30303/tcp"
+      - "${MINERVA_P2P_UDP_PORT:-30303}:30303/udp"
+      - "127.0.0.1:${MINERVA_NODE_RPC_PORT:-8545}:8545"
+
+  faucet-api:
+    image: ${MINERVA_SERVICES_IMAGE:-minerva/network-services:local}
+    restart: unless-stopped
+    depends_on: [minerva-node]
+    command: ["node", "services/faucet-api/dist/index.js"]
+    environment:
+      MINERVA_NETWORK: ${MINERVA_NETWORK:-minerva-testnet}
+      MINERVA_RPC_URL: http://minerva-node:8545
+      MINERVA_FAUCET_PORT: "18546"
+      MINERVA_FAUCET_AMOUNT_WEI: ${MINERVA_FAUCET_AMOUNT_WEI:-1000000000000000000}
+      MINERVA_FAUCET_TREASURY_MODE: ${MINERVA_FAUCET_TREASURY_MODE:-pq-controlled-testnet}
+      MINERVA_FAUCET_TREASURY_VAULT: ${MINERVA_FAUCET_TREASURY_VAULT:-}
+    # Holds MINERVA_FAUCET_PQ_SEED only; created by the operator, mode 600, never in the repo.
+    env_file:
+      - ${MINERVA_FAUCET_SECRETS_FILE:-/opt/minerva/secrets/faucet.env}
+    ports:
+      - "127.0.0.1:18546:18546"
+
+  pq-relayer-api:
+    image: ${MINERVA_SERVICES_IMAGE:-minerva/network-services:local}
+    restart: unless-stopped
+    depends_on: [minerva-node]
+    command: ["node", "services/pq-relayer-api/dist/index.js"]
+    environment:
+      MINERVA_NETWORK: ${MINERVA_NETWORK:-minerva-testnet}
+      MINERVA_RPC_URL: http://minerva-node:8545
+      MINERVA_PQ_RELAYER_PORT: "18548"
+    ports:
+      - "127.0.0.1:18548:18548"
+
+  indexer:
+    image: ${MINERVA_SERVICES_IMAGE:-minerva/network-services:local}
+    restart: unless-stopped
+    depends_on: [minerva-node]
+    command: ["node", "services/indexer/dist/index.js"]
+    environment:
+      MINERVA_NETWORK: ${MINERVA_NETWORK:-minerva-testnet}
+      MINERVA_RPC_URL: http://minerva-node:8545
+      MINERVA_INDEXER_PORT: "18549"
+      MINERVA_INDEXER_DATA_DIR: /data/indexer
+      MINERVA_FAUCET_ADDRESS: ${MINERVA_FAUCET_TREASURY_VAULT:-}
+    volumes:
+      - minerva-testnet-indexer:/data/indexer
+    ports:
+      - "127.0.0.1:18549:18549"
+
+volumes:
+  minerva-testnet-data: {}
+  minerva-testnet-indexer:

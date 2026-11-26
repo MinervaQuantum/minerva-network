@@ -1,0 +1,20 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Minerva testnet</title>
+<link rel="icon" href="/favicon.png"><link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<style>:root{color-scheme:dark}body{background:#06071a;color:#e1e5fb;font:16px/1.5 system-ui,sans-serif;max-width:52rem;margin:3rem auto;padding:0 1rem}a{color:#e1e5fb}code{font-family:ui-monospace,monospace;word-break:break-all;color:#c3c9ef}table{border-collapse:collapse}td{padding:.35rem .75rem .35rem 0;vertical-align:top;border-top:1px solid rgba(225,229,251,.10)}h1{font-weight:500;letter-spacing:.04em}.logo{width:min(100%,520px);height:auto;display:block;margin-bottom:1.5rem}.muted{color:#8f95c4}</style></head>
+<body>
+<img class="logo" src="/logo-horizontal.png" alt="Minerva: post-quantum, proof-of-work">
+<h1>Minerva testnet</h1>
+<p>Post-quantum accounts (ML-DSA-65) on a mineable Proof-of-Work chain. Native transactions are type <code>0x4D</code>; legacy ECDSA transactions are rejected by consensus.</p>
+<table>
+<tr><td>Chain id</td><td><code>77138</code></td></tr>
+<tr><td>JSON-RPC</td><td><code>https://testnet.minervachain.org/rpc</code> (POST)</td></tr>
+<tr><td>Faucet</td><td><a href="/faucet">/faucet</a> (API: <code>POST /faucet/request</code>, <code>GET /faucet/status</code>)</td></tr>
+<tr><td>PQ relayer</td><td><code>POST /pq-dev/send-raw</code> with <code>{"rawTransaction":"0x4d..."}</code></td></tr>
+<tr><td>Genesis</td><td><a href="/genesis.json">genesis.json</a>, hash <code>0x364c9c46ce915db7a4bbd746fabbab83a07ae3626773830090b4704a9799af38</code></td></tr>
+<tr><td>Bootnode</td><td><code>enode://4137d64994dc7bc3d4cb86df2cfe7958ee8c55d004dc716594301b82b237734c0ed34a77853274884753f24bac653dec9232f01ad8789f14eaed8c826961fe16@148.113.213.71:30303</code> (<a href="/bootnodes.json">manifest</a>)</td></tr>
+<tr><td>Wallets</td><td><a href="/downloads/">/downloads/</a>: Minerva Wallet 0.1.1 for Android (APK), Linux (AppImage, .deb), Chrome and Firefox (extension zips), plus <code>SHA256SUMS</code> and its ML-DSA-65 signature</td></tr>
+<tr><td>Node</td><td><code>minerva-geth --networkid 77138 --bootnodes "&lt;enode&gt;"</code> after <code>init genesis.json</code>; check with <code>minerva-geth doctor --network minerva-testnet --genesis genesis.json</code></td></tr>
+</table>
+<p>Minerva precompiles: ML-DSA-65 verify <code>0x…4D00</code>, transaction context <code>0x…4D01</code>. System contracts <code>0x…0201</code>–<code>0x…0205</code>.</p>
+</body></html>

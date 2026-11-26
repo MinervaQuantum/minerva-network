@@ -1,0 +1,23 @@
+{
+  "network": "Minerva Testnet",
+  "chainId": 77138,
+  "deployedAt": "2026-11-07T15:14:45.417Z",
+  "deployer": "0x0EF097003411a6E1e086940653B75686f833aa49",
+  "minervaTestToken": {
+    "address": "0x411f287585f9aeacfa1a03a229662e89b2e5b6f1",
+    "symbol": "MTT",
+    "decimals": 18,
+    "initialSupply": "1000000",
+    "deployTx": "0x0c2fdb02cbe22733e362dce54f0511abd84bd5ddc888f7a27af2dd72121391af"
+  },
+  "minervaTestCollectible": {
+    "address": "0xa3cb144c854317c247611df08b8970792e521956",
+    "symbol": "MTC",
+    "deployTx": "0x98fa452c4bfb22387df247f7ee71b0e3bd0f7de815784025ff07807482f64342",
+    "mintTxs": [
+      "0xdf065877193ce106c40e55e9fd26f74e6ab40d526d1208e0cea3dfad7c5d8669",
+      "0x7c38d0bf4b043d6a539b1c8300fe3268bd475dd80ae2e9481d43d9e49be692a5",
+      "0xe15d2b65d9c791dadf1d7eaced5a5717074167c06e5ad180ce806bbffd4614a7"
+    ]
+  }
+}

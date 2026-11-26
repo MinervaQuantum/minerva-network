@@ -1,0 +1,20 @@
+{
+  "network": "minerva-testnet",
+  "chainId": 77138,
+  "genesisHash": "0x364c9c46ce915db7a4bbd746fabbab83a07ae3626773830090b4704a9799af38",
+  "generatedAt": "2026-10-20T13:24:54.190Z",
+  "minBootnodes": 1,
+  "bootnodes": [
+    "enode://4137d64994dc7bc3d4cb86df2cfe7958ee8c55d004dc716594301b82b237734c0ed34a77853274884753f24bac653dec9232f01ad8789f14eaed8c826961fe16@148.113.213.71:30303"
+  ],
+  "nodes": [
+    {
+      "index": 1,
+      "host": "148.113.213.71",
+      "tcp": 30303,
+      "udp": 30303,
+      "keyFile": "keys/bootnode-1.key",
+      "enode": "enode://4137d64994dc7bc3d4cb86df2cfe7958ee8c55d004dc716594301b82b237734c0ed34a77853274884753f24bac653dec9232f01ad8789f14eaed8c826961fe16@148.113.213.71:30303"
+    }
+  ]
+}

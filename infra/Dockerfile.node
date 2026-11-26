@@ -1,0 +1,19 @@
+# Minerva node image. Build from the repository root:
+#   docker build -f infra/Dockerfile.node -t minerva/minerva-geth:local .
+# The build mirrors scripts/release/build-node.sh (pinned toolchain, -trimpath, -buildid=) so the
+# binary inside the image matches the published SHA256SUMS for the same commit.
+FROM golang:1.22.12-bookworm AS build
+WORKDIR /src
+COPY clients/minerva-node/coregeth/ ./
+ENV GOWORK=off GOFLAGS="-trimpath -buildvcs=false -mod=mod" CGO_CFLAGS="-O2 -std=gnu17 -ffile-prefix-map=/src=/minerva -fdebug-prefix-map=/src=/minerva"
+RUN go build -ldflags "-buildid=" -o /out/minerva-geth ./cmd/geth
+
+FROM debian:bookworm-slim
+RUN apt-get update && apt-get install -y --no-install-recommends ca-certificates curl bash && rm -rf /var/lib/apt/lists/*
+COPY --from=build /out/minerva-geth /usr/local/bin/minerva-geth
+COPY infra/minerva-node-entrypoint.sh /usr/local/bin/minerva-node-entrypoint
+RUN chmod +x /usr/local/bin/minerva-node-entrypoint && mkdir -p /data
+EXPOSE 30303/tcp 30303/udp 8545/tcp
+VOLUME ["/data"]
+HEALTHCHECK --interval=30s --timeout=5s --retries=3 CMD minerva-geth doctor --rpc http://127.0.0.1:8545 >/dev/null 2>&1 || exit 1
+ENTRYPOINT ["minerva-node-entrypoint"]

@@ -1,0 +1,24 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  // Public website for minervachain.org: the Next.js static export (out/) served as Worker static assets.
+  // src/worker.ts redirects the previous domain (minerva.build) and www to the canonical host.
+  //   pnpm build && pnpm exec wrangler deploy
+  "name": "minerva-site",
+  "main": "src/worker.ts",
+  "compatibility_date": "2026-10-24",
+  "account_id": "ba6f452e7c74c5fbbcfa23c41e6b21f6",
+  "workers_dev": true,
+  "assets": {
+    "directory": "./out",
+    "binding": "ASSETS",
+    "html_handling": "auto-trailing-slash",
+    "not_found_handling": "404-page",
+    "run_worker_first": true
+  },
+  "routes": [
+    { "pattern": "minervachain.org", "custom_domain": true },
+    { "pattern": "www.minervachain.org", "custom_domain": true },
+    { "pattern": "minerva.build", "custom_domain": true },
+    { "pattern": "www.minerva.build", "custom_domain": true }
+  ]
+}

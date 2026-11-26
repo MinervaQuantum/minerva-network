@@ -1,0 +1,11 @@
+{
+  "chainId": 77137,
+  "deploymentMode": "genesis-system-contracts",
+  "systemInstalled": true,
+  "securityModeRegistry": "0x0000000000000000000000000000000000000201",
+  "accountReadinessRegistry": "0x0000000000000000000000000000000000000202",
+  "minervaAccountFactory": "0x0000000000000000000000000000000000000203",
+  "accountControlRegistry": "0x0000000000000000000000000000000000000204",
+  "mldsa65Precompile": "0x0000000000000000000000000000000000004D00",
+  "devnetPQAccount": "0x1A5B7E5aD719877ff97764c38aFAc1121E9ee3d7"
+}
