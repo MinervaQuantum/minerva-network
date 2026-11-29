@@ -5,7 +5,7 @@ import {
   getConfiguredMinervaNetwork,
   getMinervaNetworkName,
   minervaAdminControlSurfaces,
-} from "@minerva/chain-config";
+} from "@minervaquantum/chain-config";
 
 const port = Number(process.env.MINERVA_EXPLORER_PORT ?? 18547);
 const networkName = getMinervaNetworkName();

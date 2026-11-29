@@ -14,7 +14,7 @@ import {
   defaultMinervaExecutionRpcUrl,
   getConfiguredMinervaNetwork,
   getMinervaNetworkName,
-} from "@minerva/chain-config";
+} from "@minervaquantum/chain-config";
 import {
   MINERVA_DEVNET_PQ_SEED,
   MINERVA_ZERO_HASH,
@@ -22,7 +22,7 @@ import {
   generateMLDSA65KeyPair,
   sendRawMinervaPQTxV1,
   signMinervaPQTxV1,
-} from "@minerva/pq-native-tx";
+} from "@minervaquantum/pq-native-tx";
 import { renderFaucetPage } from "./faucet-page.js";
 
 const port = Number(process.env.MINERVA_FAUCET_PORT ?? 18546);

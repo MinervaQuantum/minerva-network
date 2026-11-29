@@ -27,7 +27,7 @@ export {
   type MinervaContracts,
   type MinervaNetworkConfig,
   type MinervaNetworkName,
-} from "@minerva/chain-config";
+} from "@minervaquantum/chain-config";
 export {
   MINERVA_PQ_ACCOUNT_DOMAIN,
   MINERVA_PQ_ALGORITHM_MLDSA65,
@@ -60,7 +60,7 @@ export {
   type MinervaPQTxV1SignResult,
   type MinervaPQTxV1Signed,
   type MinervaPQTxV1Unsigned,
-} from "@minerva/pq-native-tx";
+} from "@minervaquantum/pq-native-tx";
 
 import {
   defaultMinervaRpcUrl,
@@ -70,7 +70,7 @@ import {
   type Hex,
   type MinervaNetworkConfig,
   type MinervaNetworkName,
-} from "@minerva/chain-config";
+} from "@minervaquantum/chain-config";
 import {
   MINERVA_ZERO_HASH,
   controlCommitment,
@@ -80,7 +80,7 @@ import {
   type MLDSA65KeyPair,
   type MinervaPQTxV1SignRequest,
   type MinervaPQTxV1SignResult,
-} from "@minerva/pq-native-tx";
+} from "@minervaquantum/pq-native-tx";
 
 export type MinervaBlockTag = "latest" | "pending" | "earliest" | "safe" | "finalized" | Hex;
 export type MinervaQuantity = bigint | number | string;

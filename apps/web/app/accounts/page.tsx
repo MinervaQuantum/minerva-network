@@ -124,7 +124,7 @@ export default function AccountsPage() {
           {[
             { href: "/docs/pq-native-transaction-layer/", label: "PQ-native transaction layer", note: "sender rule, node responsibilities, device keys" },
             { href: "/docs/architecture/", label: "Architecture overview", note: "node, precompile, contracts, services" },
-            { href: "/docs/sdk/", label: "@minerva/sdk", note: "create accounts and send native transactions" },
+            { href: "/docs/sdk/", label: "@minervaquantum/sdk", note: "create accounts and send native transactions" },
           ].map((item) => (
             <li key={item.href} className="panel p-5">
               <Link href={item.href} className="font-display text-[17px] arrow">

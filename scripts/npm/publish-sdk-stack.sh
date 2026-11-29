@@ -57,25 +57,25 @@ if [[ "${DRY_RUN}" == "0" ]]; then
 
   if ! npm whoami >/dev/null 2>&1; then
     log "npm authentication is missing or invalid."
-    log "Run npm login, or set a valid NPM_TOKEN/NODE_AUTH_TOKEN for an account with access to the @minerva scope."
+    log "Run npm login, or set a valid NPM_TOKEN/NODE_AUTH_TOKEN for the minervaquantum npm account (owner of the @minervaquantum scope)."
     exit 1
   fi
 fi
 
 log "building SDK package stack"
-pnpm --dir "${ROOT_DIR}" --filter @minerva/chain-config build
-pnpm --dir "${ROOT_DIR}" --filter @minerva/pq-native-tx build
-pnpm --dir "${ROOT_DIR}" --filter @minerva/sdk build
+pnpm --dir "${ROOT_DIR}" --filter @minervaquantum/chain-config build
+pnpm --dir "${ROOT_DIR}" --filter @minervaquantum/pq-native-tx build
+pnpm --dir "${ROOT_DIR}" --filter @minervaquantum/sdk build
 
 log "typechecking SDK package stack"
-pnpm --dir "${ROOT_DIR}" --filter @minerva/chain-config typecheck
-pnpm --dir "${ROOT_DIR}" --filter @minerva/pq-native-tx typecheck
-pnpm --dir "${ROOT_DIR}" --filter @minerva/sdk typecheck
+pnpm --dir "${ROOT_DIR}" --filter @minervaquantum/chain-config typecheck
+pnpm --dir "${ROOT_DIR}" --filter @minervaquantum/pq-native-tx typecheck
+pnpm --dir "${ROOT_DIR}" --filter @minervaquantum/sdk typecheck
 
 log "testing SDK package stack"
-pnpm --dir "${ROOT_DIR}" --filter @minerva/chain-config test
-pnpm --dir "${ROOT_DIR}" --filter @minerva/pq-native-tx test
-pnpm --dir "${ROOT_DIR}" --filter @minerva/sdk test
+pnpm --dir "${ROOT_DIR}" --filter @minervaquantum/chain-config test
+pnpm --dir "${ROOT_DIR}" --filter @minervaquantum/pq-native-tx test
+pnpm --dir "${ROOT_DIR}" --filter @minervaquantum/sdk test
 
 if [[ "${DRY_RUN}" == "1" ]]; then
   PACK_DIR="/tmp/minerva-npm-pack-check"
@@ -103,4 +103,4 @@ for package_path in "${PACKAGES[@]}"; do
   )
 done
 
-log "published @minerva/chain-config, @minerva/pq-native-tx, and @minerva/sdk"
+log "published @minervaquantum/chain-config, @minervaquantum/pq-native-tx, and @minervaquantum/sdk"

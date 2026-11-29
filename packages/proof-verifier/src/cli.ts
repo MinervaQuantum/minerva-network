@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 import { readFile } from "node:fs/promises";
-import { defaultMinervaRpcUrl, getConfiguredMinervaNetwork } from "@minerva/chain-config";
+import { defaultMinervaRpcUrl, getConfiguredMinervaNetwork } from "@minervaquantum/chain-config";
 import {
   type ProofBundle,
   ProofVerificationError,

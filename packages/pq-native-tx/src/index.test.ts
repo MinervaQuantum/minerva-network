@@ -77,7 +77,7 @@ assert.throws(
   /account must match/,
 );
 
-console.log("@minerva/pq-native-tx tests passed");
+console.log("@minervaquantum/pq-native-tx tests passed");
 
 // verifyMLDSA65 round trip: a signature verifies under its key and context only.
 {

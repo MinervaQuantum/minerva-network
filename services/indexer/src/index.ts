@@ -5,7 +5,7 @@ import {
   defaultMinervaExecutionRpcUrl,
   getConfiguredMinervaNetwork,
   getMinervaNetworkName,
-} from "@minerva/chain-config";
+} from "@minervaquantum/chain-config";
 
 const networkName = getMinervaNetworkName();
 const network = getConfiguredMinervaNetwork(networkName);

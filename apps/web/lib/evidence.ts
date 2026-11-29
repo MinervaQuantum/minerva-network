@@ -115,7 +115,7 @@ export const CORE_V1: EvidenceArea[] = [
       "TestMinervaPQTxRejectsMismatchedAccountBinding: the account address is bound into the signature",
       "pq-native-tx tests: policyVersion is part of the signing domain; the EVM account nonce is the only nonce",
     ],
-    reproduce: ["pnpm coregeth:test", "pnpm --filter @minerva/pq-native-tx test"],
+    reproduce: ["pnpm coregeth:test", "pnpm --filter @minervaquantum/pq-native-tx test"],
     limitations: [],
   },
   {
@@ -130,7 +130,7 @@ export const CORE_V1: EvidenceArea[] = [
       "TestMinervaPQTxMatchesWalletEncoderFixture: one golden vector shared by the Go node and the TypeScript encoder",
       "TestMinervaTxContextPrecompile: MINERVA_TX_CONTEXT returns the executing transaction's authorization",
     ],
-    reproduce: ["pnpm coregeth:test", "pnpm --filter @minerva/pq-native-tx test"],
+    reproduce: ["pnpm coregeth:test", "pnpm --filter @minervaquantum/pq-native-tx test"],
     limitations: [
       "Verification gas is a flat 250,000 placeholder; the per-byte model is open.",
       "FIPS 204 known-answer vectors are not yet wired into the node suite.",
@@ -174,7 +174,7 @@ export const CORE_V1: EvidenceArea[] = [
       "scripts/release/check-reproducible.sh: identical SHA-256 for two builds (commit 73a7404, 2026-10-20, linux/amd64, go1.22.12)",
       "SSH-signed SHA256SUMS plus an ML-DSA-65 signature (context MINERVA_RELEASE_V1); wallet 0.2.1 published with the same scheme",
     ],
-    reproduce: ["bash scripts/release/check-reproducible.sh", "pnpm --filter @minerva/pq-native-tx release:pq verify <pub> SHA256SUMS SHA256SUMS.mldsa65.json"],
+    reproduce: ["bash scripts/release/check-reproducible.sh", "pnpm --filter @minervaquantum/pq-native-tx release:pq verify <pub> SHA256SUMS SHA256SUMS.mldsa65.json"],
     limitations: ["Reproducibility is shown for linux/amd64 only."],
   },
 ];

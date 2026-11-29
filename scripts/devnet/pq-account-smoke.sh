@@ -62,7 +62,7 @@ SALT="0x$(od -An -N32 -tx1 /dev/urandom | tr -d ' \n')"
 
 KEY_JSON="$(
   cd "$ROOT_DIR"
-  pnpm --filter @minerva/pq-native-tx exec tsx -e '
+  pnpm --filter @minervaquantum/pq-native-tx exec tsx -e '
     import { generateMLDSA65KeyPair } from "./src/index";
     console.log(JSON.stringify(generateMLDSA65KeyPair()));
   '
@@ -74,7 +74,7 @@ ACCOUNT="$(
   cd "$ROOT_DIR"
   MINERVA_PQ_SMOKE_PUBLIC_KEY="$PUBLIC_KEY" \
   MINERVA_PQ_SMOKE_SALT="$SALT" \
-  pnpm --filter @minerva/pq-native-tx exec tsx -e '
+  pnpm --filter @minervaquantum/pq-native-tx exec tsx -e '
     import { deriveMinervaPQAccountAddress } from "./src/index";
     console.log(deriveMinervaPQAccountAddress(process.env.MINERVA_PQ_SMOKE_PUBLIC_KEY, process.env.MINERVA_PQ_SMOKE_SALT));
   '
@@ -101,7 +101,7 @@ sign_native_tx() {
   MINERVA_NATIVE_VALUE="$value" \
   MINERVA_NATIVE_DATA="$data" \
   MINERVA_NATIVE_GAS="$gas" \
-  pnpm --filter @minerva/pq-native-tx exec tsx -e '
+  pnpm --filter @minervaquantum/pq-native-tx exec tsx -e '
     import { signMinervaPQTxV1 } from "./src/index";
     const signed = signMinervaPQTxV1({
       chainId: Number(process.env.MINERVA_NETWORK_ID ?? "77137"),
@@ -142,7 +142,7 @@ send_native_tx() {
 
 TREASURY_JSON="$(
   cd "$ROOT_DIR"
-  pnpm --filter @minerva/pq-native-tx exec tsx -e '
+  pnpm --filter @minervaquantum/pq-native-tx exec tsx -e '
     import { deriveMinervaPQAccountAddress, generateMLDSA65KeyPair, MINERVA_DEVNET_PQ_SEED, MINERVA_ZERO_HASH } from "./src/index";
     const keypair = generateMLDSA65KeyPair(MINERVA_DEVNET_PQ_SEED);
     console.log(JSON.stringify({
@@ -184,7 +184,7 @@ SIGNATURE="$(
   cd "$ROOT_DIR"
   MINERVA_ACCOUNT_MESSAGE="$MESSAGE" \
   MINERVA_ACCOUNT_PRIVATE_KEY="$MLDSA_PRIVATE_KEY" \
-  pnpm --filter @minerva/pq-native-tx exec tsx -e '
+  pnpm --filter @minervaquantum/pq-native-tx exec tsx -e '
     import { MINERVA_PQ_ACCOUNT_DOMAIN, signMLDSA65 } from "./src/index";
     console.log(signMLDSA65(process.env.MINERVA_ACCOUNT_MESSAGE, process.env.MINERVA_ACCOUNT_PRIVATE_KEY, { context: MINERVA_PQ_ACCOUNT_DOMAIN }));
   '

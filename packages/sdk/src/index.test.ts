@@ -134,4 +134,4 @@ await assert.rejects(
   /rotated out/,
 );
 
-console.log("@minerva/sdk tests passed");
+console.log("@minervaquantum/sdk tests passed");

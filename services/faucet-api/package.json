@@ -10,8 +10,8 @@
     "test": "tsx src/index.test.ts"
   },
   "dependencies": {
-    "@minerva/chain-config": "workspace:*",
-    "@minerva/pq-native-tx": "workspace:*",
+    "@minervaquantum/chain-config": "workspace:*",
+    "@minervaquantum/pq-native-tx": "workspace:*",
     "viem": "^2.38.5"
   }
 }

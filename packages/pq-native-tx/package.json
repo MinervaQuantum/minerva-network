@@ -1,8 +1,28 @@
 {
-  "name": "@minerva/pq-native-tx",
+  "name": "@minervaquantum/pq-native-tx",
   "version": "0.1.1",
   "private": false,
   "description": "Minerva PQ-native transaction helpers for ML-DSA key material, signing, encoding, and RPC submission.",
+  "license": "MIT",
+  "homepage": "https://minervachain.org/build/",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/MinervaQuantum/minerva-network.git",
+    "directory": "packages/pq-native-tx"
+  },
+  "bugs": {
+    "url": "https://github.com/MinervaQuantum/minerva-network/issues"
+  },
+  "keywords": [
+    "minerva",
+    "blockchain",
+    "evm",
+    "post-quantum",
+    "ml-dsa",
+    "viem",
+    "transaction",
+    "signing"
+  ],
   "type": "module",
   "main": "dist/index.js",
   "types": "dist/index.d.ts",
@@ -14,7 +34,8 @@
   },
   "files": [
     "dist",
-    "README.md"
+    "README.md",
+    "LICENSE"
   ],
   "scripts": {
     "build": "tsc -p tsconfig.build.json",
@@ -33,5 +54,8 @@
   "publishConfig": {
     "access": "public"
   },
-  "sideEffects": false
+  "sideEffects": false,
+  "engines": {
+    "node": ">=20"
+  }
 }

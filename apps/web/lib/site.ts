@@ -40,6 +40,8 @@ export const WALLET = {
   downloads: "https://testnet.minervachain.org/downloads/0.2.1/",
   downloadsIndex: "https://testnet.minervachain.org/downloads/",
   chromeWebStore: "https://chromewebstore.google.com/detail/minerva-wallet/iegidkffkmhmbmdhckcgdcphjkakjjno",
+  githubReleases: "https://github.com/MinervaQuantum/minerva-wallet/releases",
+  github: "https://github.com/MinervaQuantum",
 } as const;
 
 export const BUILD = {

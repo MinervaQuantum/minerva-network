@@ -1,8 +1,28 @@
 {
-  "name": "@minerva/chain-config",
+  "name": "@minervaquantum/chain-config",
   "version": "0.1.1",
   "private": false,
   "description": "Shared Minerva chain metadata, RPC defaults, currency metadata, and wallet network parameters.",
+  "license": "MIT",
+  "homepage": "https://minervachain.org/build/",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/MinervaQuantum/minerva-network.git",
+    "directory": "packages/chain-config"
+  },
+  "bugs": {
+    "url": "https://github.com/MinervaQuantum/minerva-network/issues"
+  },
+  "keywords": [
+    "minerva",
+    "blockchain",
+    "evm",
+    "post-quantum",
+    "ml-dsa",
+    "viem",
+    "chain-config",
+    "rpc"
+  ],
   "type": "module",
   "main": "dist/index.js",
   "types": "dist/index.d.ts",
@@ -14,7 +34,8 @@
   },
   "files": [
     "dist",
-    "README.md"
+    "README.md",
+    "LICENSE"
   ],
   "scripts": {
     "build": "tsc -p tsconfig.build.json",
@@ -24,5 +45,8 @@
   "publishConfig": {
     "access": "public"
   },
-  "sideEffects": false
+  "sideEffects": false,
+  "engines": {
+    "node": ">=20"
+  }
 }

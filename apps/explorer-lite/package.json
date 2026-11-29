@@ -10,7 +10,7 @@
     "test": "tsx src/index.test.ts"
   },
   "dependencies": {
-    "@minerva/chain-config": "workspace:*"
+    "@minervaquantum/chain-config": "workspace:*"
   }
 }
 

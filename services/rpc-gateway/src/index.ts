@@ -6,7 +6,7 @@ import {
   getConfiguredMinervaNetwork,
   getMinervaNetworkName,
   minervaAdminControlSurfaces,
-} from "@minerva/chain-config";
+} from "@minervaquantum/chain-config";
 
 interface JsonRpcRequest {
   jsonrpc?: string;

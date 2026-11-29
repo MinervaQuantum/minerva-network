@@ -42,7 +42,7 @@ Alongside it, `SHA256SUMS.mldsa65.json` carries an **ML-DSA-65 (FIPS 204)** sign
 same file, context `MINERVA_RELEASE_V1`, produced with the same library the accounts use:
 
 ```sh
-pnpm --filter @minerva/pq-native-tx release:pq keygen release.seed release.pub   # once, offline
+pnpm --filter @minervaquantum/pq-native-tx release:pq keygen release.seed release.pub   # once, offline
 MINERVA_RELEASE_PQ_SEED_FILE=release.seed pnpm release:build                     # signs
 MINERVA_RELEASE_PQ_PUBLIC_KEY_FILE=release.pub pnpm release:verify build/release # verifies
 ```

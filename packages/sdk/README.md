@@ -1,6 +1,17 @@
-# @minerva/sdk
+# @minervaquantum/sdk
 
 Official TypeScript SDK for Minerva developers.
+
+## Install
+
+```sh
+npm install @minervaquantum/sdk viem
+# or
+pnpm add @minervaquantum/sdk viem
+```
+
+ESM only, Node 20 or newer. `@minervaquantum/chain-config` and `@minervaquantum/pq-native-tx` come with it;
+install them directly when an app needs only chain metadata or only raw PQ signing.
 
 The SDK exposes Minerva network metadata, standard JSON-RPC helpers, MRV balance reads,
 Minerva account status reads, and PQ-native transaction helpers. It intentionally does
@@ -13,7 +24,7 @@ import {
   createPQAccount,
   getMrvBalance,
   sendPQTransaction,
-} from "@minerva/sdk";
+} from "@minervaquantum/sdk";
 
 const client = createMinervaClient({ networkName: "testnet" });
 

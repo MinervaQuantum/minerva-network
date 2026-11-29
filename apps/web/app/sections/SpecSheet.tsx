@@ -15,7 +15,7 @@ const SPECS: [string, string][] = [
   ["Node", `${BUILD.node}; JSON-RPC eth_, net_, web3_, txpool_ and minerva_ namespaces`],
   ["Testnet genesis", shortHex(TESTNET.genesisHash, 12, 10)],
   ["Public endpoints", `${TESTNET.rpc} · ${TESTNET.faucet} · ${TESTNET.relayer} · ${TESTNET.indexer}`],
-  ["Client software", `Minerva Wallet ${WALLET.version} (Android, Linux, Chrome, Firefox, web) · @minerva/sdk · @minerva/pq-native-tx`],
+  ["Client software", `Minerva Wallet ${WALLET.version} (Android, Linux, Chrome, Firefox, web) · @minervaquantum/sdk · @minervaquantum/pq-native-tx`],
 ];
 
 export function SpecSheet() {

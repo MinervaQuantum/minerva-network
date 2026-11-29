@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { minervaAdminControlSurfaces, minervaDevnet } from "@minerva/chain-config";
+import { minervaAdminControlSurfaces, minervaDevnet } from "@minervaquantum/chain-config";
 
 assert.equal(minervaDevnet.chainId, 77137);
 assert.equal(minervaAdminControlSurfaces.some((surface) => surface.id === "pq-native-faucet-treasury"), true);

@@ -57,7 +57,7 @@ CHAIN_ID_DEC="$(node -e 'console.log(BigInt(process.argv[1]).toString())' "$CHAI
 
 ACCOUNT="$(
   cd "$ROOT_DIR"
-  pnpm --filter @minerva/pq-native-tx exec tsx -e '
+  pnpm --filter @minervaquantum/pq-native-tx exec tsx -e '
     import { deriveMinervaPQAccountAddress, generateMLDSA65KeyPair, MINERVA_DEVNET_PQ_SEED, MINERVA_ZERO_HASH } from "./src/index";
 
     const seed = process.env.MINERVA_PQ_NATIVE_RAW_SEED || MINERVA_DEVNET_PQ_SEED;
@@ -73,7 +73,7 @@ TX_JSON="$(
   MINERVA_PQ_NATIVE_RAW_NONCE="$NONCE" \
   MINERVA_PQ_NATIVE_RAW_VALUE_WEI="$VALUE_WEI" \
   MINERVA_PQ_NATIVE_RAW_CHAIN_ID="$CHAIN_ID_DEC" \
-  pnpm --filter @minerva/pq-native-tx exec tsx -e '
+  pnpm --filter @minervaquantum/pq-native-tx exec tsx -e '
     import {
       deriveMinervaPQAccountAddress,
       generateMLDSA65KeyPair,

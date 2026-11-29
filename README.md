@@ -106,6 +106,22 @@ pnpm devnet:proof-pack
 
 The proof pack is written under `artifacts/proofs/$MINERVA_NETWORK/<timestamp>/` (default `devnet`) with `manifest.json`, the three proof bundles, `verifier-report.json`, `indexer-status.json`, and `acceptance-summary.txt`.
 
+## Publishing the SDK to npm
+
+`@minervaquantum/chain-config`, `@minervaquantum/pq-native-tx` and `@minervaquantum/sdk` are the only packages
+meant for the registry (`"private": false`, MIT, `files` limited to `dist`, README and LICENSE).
+Everything else in this workspace stays private.
+
+```sh
+pnpm sdk:pack                      # build, typecheck, test, then pack the three tarballs for inspection
+npm login                          # once, with an account that owns the npm scope
+pnpm sdk:publish                   # publish in dependency order; pass --otp <code> when 2FA asks for it
+```
+
+`sdk:publish` also accepts `NPM_TOKEN` (or `NODE_AUTH_TOKEN`) for CI; the token is written to a
+temporary npmrc that is removed afterwards. Bump the three versions together before a release:
+`@minervaquantum/sdk` pins the exact versions of the other two when packed.
+
 ## Hash-Based PQ Research
 
 Vitalik Buterin's SPHINCS- snapshot is vendored under `third_party/sphincsminus` (upstream `https://github.com/vbuterin/sphincsminus`).

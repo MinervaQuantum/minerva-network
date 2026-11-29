@@ -23,7 +23,7 @@ importers:
 
   apps/explorer-lite:
     dependencies:
-      '@minerva/chain-config':
+      '@minervaquantum/chain-config':
         specifier: workspace:*
         version: link:../../packages/chain-config
 
@@ -116,16 +116,16 @@ importers:
 
   packages/proof-verifier:
     dependencies:
-      '@minerva/chain-config':
+      '@minervaquantum/chain-config':
         specifier: workspace:*
         version: link:../chain-config
 
   packages/sdk:
     dependencies:
-      '@minerva/chain-config':
+      '@minervaquantum/chain-config':
         specifier: workspace:*
         version: link:../chain-config
-      '@minerva/pq-native-tx':
+      '@minervaquantum/pq-native-tx':
         specifier: workspace:*
         version: link:../pq-native-tx
       viem:
@@ -136,10 +136,10 @@ importers:
 
   services/faucet-api:
     dependencies:
-      '@minerva/chain-config':
+      '@minervaquantum/chain-config':
         specifier: workspace:*
         version: link:../../packages/chain-config
-      '@minerva/pq-native-tx':
+      '@minervaquantum/pq-native-tx':
         specifier: workspace:*
         version: link:../../packages/pq-native-tx
       viem:
@@ -148,16 +148,16 @@ importers:
 
   services/indexer:
     dependencies:
-      '@minerva/chain-config':
+      '@minervaquantum/chain-config':
         specifier: workspace:*
         version: link:../../packages/chain-config
 
   services/pq-relayer-api:
     dependencies:
-      '@minerva/chain-config':
+      '@minervaquantum/chain-config':
         specifier: workspace:*
         version: link:../../packages/chain-config
-      '@minerva/pq-native-tx':
+      '@minervaquantum/pq-native-tx':
         specifier: workspace:*
         version: link:../../packages/pq-native-tx
       viem:
@@ -166,7 +166,7 @@ importers:
 
   services/rpc-gateway:
     dependencies:
-      '@minerva/chain-config':
+      '@minervaquantum/chain-config':
         specifier: workspace:*
         version: link:../../packages/chain-config
 

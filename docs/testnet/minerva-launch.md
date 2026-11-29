@@ -129,7 +129,7 @@ One host, routed by path by nginx on the server (`infra/nginx/testnet.minervacha
 | `POST /pq-dev/send-raw` (+ `/pq-dev/status`, `/pq-dev/account`) | PQ relayer `127.0.0.1:18548` | raw `MinervaPQTxV1` gateway for wallets, 5 req/s per IP |
 | `GET /`, `/genesis.json`, `/bootnodes.json` | static | network facts for operators |
 
-These are the values in `@minerva/chain-config` (`MINERVA_TESTNET_RPC_URL`,
+These are the values in `@minervaquantum/chain-config` (`MINERVA_TESTNET_RPC_URL`,
 `MINERVA_TESTNET_FAUCET_URL`, `MINERVA_TESTNET_PQ_RELAYER_URL`), so the wallet apps resolve chain
 77138 to them without configuration.
 

@@ -1,13 +1,19 @@
-# @minerva/pq-native-tx
+# @minervaquantum/pq-native-tx
 
 Minerva PQ-native transaction helpers for developer tools, wallets, and backend services.
+
+## Install
+
+```sh
+npm install @minervaquantum/pq-native-tx viem
+```
 
 ```ts
 import {
   generateMLDSA65KeyPair,
   deriveMinervaPQAccountAddress,
   signMinervaPQTxV1,
-} from "@minerva/pq-native-tx";
+} from "@minervaquantum/pq-native-tx";
 
 const keyPair = generateMLDSA65KeyPair();
 const from = deriveMinervaPQAccountAddress(keyPair.publicKey);

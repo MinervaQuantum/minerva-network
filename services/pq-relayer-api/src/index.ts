@@ -4,12 +4,12 @@ import {
   defaultMinervaExecutionRpcUrl,
   getConfiguredMinervaNetwork,
   getMinervaNetworkName,
-} from "@minerva/chain-config";
+} from "@minervaquantum/chain-config";
 import {
   MINERVA_ZERO_HASH,
   deriveMinervaPQAccountAddress,
   sendRawMinervaPQTxV1,
-} from "@minerva/pq-native-tx";
+} from "@minervaquantum/pq-native-tx";
 import {
   parseAccountRequest,
   parseRawPQTransactionRequest,

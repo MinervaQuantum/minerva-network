@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { getConfiguredMinervaNetwork, minervaDevnet } from "@minerva/chain-config";
+import { getConfiguredMinervaNetwork, minervaDevnet } from "@minervaquantum/chain-config";
 import { formatMrvAmount, renderFaucetPage } from "./faucet-page.js";
 
 assert.equal(minervaDevnet.nativeCurrency.symbol, "MRV");

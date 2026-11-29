@@ -59,8 +59,12 @@ export function WalletSection() {
               <a href={`${WALLET.downloads}minerva-wallet-extension-${WALLET.version}-chrome-mv3.zip`} className="link" rel="noreferrer noopener">
                 Chrome zip
               </a>{" "}
-              (signed, for manual install){" "}
-              · macOS, Windows and iOS builds are not published yet ·{" "}
+              (signed, for manual install) ·{" "}
+              <a href={WALLET.githubReleases} className="link" rel="noreferrer noopener">
+                GitHub Releases
+              </a>{" "}
+              (macOS and Windows desktop, unsigned){" "}
+              · no iOS build ·{" "}
               <Link href="/privacy/" className="link">
                 privacy policy
               </Link>

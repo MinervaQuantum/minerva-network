@@ -26,7 +26,7 @@ else
 fi
 if [[ -n "${MINERVA_RELEASE_PQ_PUBLIC_KEY_FILE:-}" ]]; then
   [[ -f SHA256SUMS.mldsa65.json ]] || { echo "[minerva-verify] SHA256SUMS.mldsa65.json missing; release has no ML-DSA-65 signature" >&2; exit 1; }
-  (cd "$ROOT_DIR" && pnpm --silent --filter @minerva/pq-native-tx release:pq verify "$MINERVA_RELEASE_PQ_PUBLIC_KEY_FILE" "$DIR/SHA256SUMS" "$DIR/SHA256SUMS.mldsa65.json")
+  (cd "$ROOT_DIR" && pnpm --silent --filter @minervaquantum/pq-native-tx release:pq verify "$MINERVA_RELEASE_PQ_PUBLIC_KEY_FILE" "$DIR/SHA256SUMS" "$DIR/SHA256SUMS.mldsa65.json")
 else
   echo "[minerva-verify] set MINERVA_RELEASE_PQ_PUBLIC_KEY_FILE to verify the ML-DSA-65 signature"
 fi

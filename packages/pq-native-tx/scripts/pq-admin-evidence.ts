@@ -23,7 +23,7 @@ import {
   jsonRpc,
   signMLDSA65,
   signMinervaPQTxV1,
-} from "@minerva/pq-native-tx";
+} from "@minervaquantum/pq-native-tx";
 
 interface RpcReceipt {
   blockNumber?: Hex;

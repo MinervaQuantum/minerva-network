@@ -1,7 +1,7 @@
 /**
  * Account, faucet, indexer, submission, rotation, simulation and message-proof
  * helpers used by the Minerva wallet. This module carries the API that the
- * wallet already consumed from the published @minerva/sdk 0.2.0, ported into
+ * wallet already consumed from the published @minervaquantum/sdk 0.2.0, ported into
  * the network repository as the source of truth and adapted to Minerva:
  *
  * - raw submission uses `minerva_sendRawPQTransaction`;
@@ -26,7 +26,7 @@ import {
   minervaNetworks,
   type Hex,
   type MinervaNetworkConfig,
-} from "@minerva/chain-config";
+} from "@minervaquantum/chain-config";
 import {
   MINERVA_ZERO_HASH,
   controlCommitment,
@@ -34,7 +34,7 @@ import {
   signMLDSA65,
   signMinervaPQTxV1,
   verifyMLDSA65,
-} from "@minerva/pq-native-tx";
+} from "@minervaquantum/pq-native-tx";
 import {
   createMinervaClient,
   type MinervaAccountControl,

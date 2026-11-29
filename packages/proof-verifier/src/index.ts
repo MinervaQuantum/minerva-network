@@ -1,4 +1,4 @@
-import { getMinervaNetworkByChainId } from "@minerva/chain-config";
+import { getMinervaNetworkByChainId } from "@minervaquantum/chain-config";
 
 export const PROOF_BUNDLE_VERSION = "minerva-devnet-proof-v1";
 export function proofBundleVersionForChainId(chainId: number | undefined) {

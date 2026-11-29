@@ -29,10 +29,10 @@ const PATHS: { title: string; art: BackgroundName; icon: number; body: string; l
     title: "Build",
     art: "minerva-sdk",
     icon: 7,
-    body: "Deploy Solidity contracts with standard tooling. Use @minerva/sdk to create accounts, read account control state and send native transactions.",
+    body: "Deploy Solidity contracts with standard tooling. Use @minervaquantum/sdk to create accounts, read account control state and send native transactions.",
     links: [
       { href: "/build/", label: "Developer documentation" },
-      { href: "/docs/sdk/", label: "@minerva/sdk" },
+      { href: "/docs/sdk/", label: "@minervaquantum/sdk" },
       { href: WALLET.downloads, label: `Minerva Wallet ${WALLET.version}`, external: true },
     ],
   },

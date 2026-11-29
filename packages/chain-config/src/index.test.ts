@@ -125,4 +125,4 @@ assert.throws(
   /on testnet/,
 );
 
-console.log("@minerva/chain-config tests passed");
+console.log("@minervaquantum/chain-config tests passed");

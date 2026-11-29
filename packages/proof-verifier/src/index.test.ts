@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { minervaDevnet } from "@minerva/chain-config";
+import { minervaDevnet } from "@minervaquantum/chain-config";
 import {
   type ProofBundle,
   ProofVerificationError,

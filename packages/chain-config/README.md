@@ -1,9 +1,15 @@
-# @minerva/chain-config
+# @minervaquantum/chain-config
 
 Shared Minerva chain metadata for wallets, apps, services, faucets, explorers, and SDK consumers.
 
+## Install
+
+```sh
+npm install @minervaquantum/chain-config
+```
+
 ```ts
-import { minervaTestnet, walletAddEthereumChainParams } from "@minerva/chain-config";
+import { minervaTestnet, walletAddEthereumChainParams } from "@minervaquantum/chain-config";
 
 console.log(minervaTestnet.chainId);
 console.log(minervaTestnet.rpcUrls[0]);

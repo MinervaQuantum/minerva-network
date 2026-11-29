@@ -55,7 +55,7 @@ else
   echo "[minerva-release] not SSH-signed (set MINERVA_RELEASE_KEY=/path/to/ssh_key to sign)"
 fi
 if [[ -n "${MINERVA_RELEASE_PQ_SEED_FILE:-}" ]]; then
-  (cd "$ROOT_DIR" && pnpm --silent --filter @minerva/pq-native-tx release:pq sign "$MINERVA_RELEASE_PQ_SEED_FILE" "$OUT_DIR/SHA256SUMS" "$OUT_DIR/SHA256SUMS.mldsa65.json")
+  (cd "$ROOT_DIR" && pnpm --silent --filter @minervaquantum/pq-native-tx release:pq sign "$MINERVA_RELEASE_PQ_SEED_FILE" "$OUT_DIR/SHA256SUMS" "$OUT_DIR/SHA256SUMS.mldsa65.json")
 else
   echo "[minerva-release] not PQ-signed (set MINERVA_RELEASE_PQ_SEED_FILE to add an ML-DSA-65 signature)"
 fi

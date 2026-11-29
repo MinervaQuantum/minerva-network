@@ -1,8 +1,28 @@
 {
-  "name": "@minerva/sdk",
+  "name": "@minervaquantum/sdk",
   "version": "0.3.0",
   "private": false,
   "description": "Official Minerva SDK for MRV balances, PQ-native accounts, Minerva RPC, and wallet integration.",
+  "license": "MIT",
+  "homepage": "https://minervachain.org/build/",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/MinervaQuantum/minerva-network.git",
+    "directory": "packages/sdk"
+  },
+  "bugs": {
+    "url": "https://github.com/MinervaQuantum/minerva-network/issues"
+  },
+  "keywords": [
+    "minerva",
+    "blockchain",
+    "evm",
+    "post-quantum",
+    "ml-dsa",
+    "viem",
+    "sdk",
+    "wallet"
+  ],
   "type": "module",
   "main": "dist/index.js",
   "types": "dist/index.d.ts",
@@ -14,20 +34,24 @@
   },
   "files": [
     "dist",
-    "README.md"
+    "README.md",
+    "LICENSE"
   ],
   "scripts": {
     "build": "tsc -p tsconfig.build.json",
     "typecheck": "tsc -p tsconfig.json --noEmit",
-    "test": "pnpm --filter @minerva/chain-config build && pnpm --filter @minerva/pq-native-tx build && tsx src/index.test.ts"
+    "test": "pnpm --filter @minervaquantum/chain-config build && pnpm --filter @minervaquantum/pq-native-tx build && tsx src/index.test.ts"
   },
   "dependencies": {
-    "@minerva/chain-config": "workspace:*",
-    "@minerva/pq-native-tx": "workspace:*",
+    "@minervaquantum/chain-config": "workspace:*",
+    "@minervaquantum/pq-native-tx": "workspace:*",
     "viem": "^2.38.5"
   },
   "publishConfig": {
     "access": "public"
   },
-  "sideEffects": false
+  "sideEffects": false,
+  "engines": {
+    "node": ">=20"
+  }
 }

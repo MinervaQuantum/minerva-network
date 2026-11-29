@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
-import { minervaDevnet } from "@minerva/chain-config";
+import { minervaDevnet } from "@minervaquantum/chain-config";
 
 assert.equal(minervaDevnet.name, "Minerva Devnet");
 const source = readFileSync(fileURLToPath(new URL("./index.ts", import.meta.url)), "utf8");
