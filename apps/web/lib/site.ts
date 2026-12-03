@@ -4,8 +4,10 @@ export const NAV = [
   { href: "/network/", label: "Network" },
   { href: "/accounts/", label: "Accounts" },
   { href: "/build/", label: "Build" },
+  { href: "/token/", label: "Token" },
   { href: "/security/", label: "Security" },
   { href: "/docs/", label: "Docs" },
+  { href: "https://testnet.minervachain.org/explorer", label: "Explorer" },
 ] as const;
 
 export const TESTNET = {
@@ -17,6 +19,8 @@ export const TESTNET = {
   faucet: "https://testnet.minervachain.org/faucet",
   relayer: "https://testnet.minervachain.org/pq-dev/send-raw",
   indexer: "https://testnet.minervachain.org/api/indexer",
+  explorer: "https://testnet.minervachain.org/explorer",
+  blockscout: "https://blockscout.minervachain.org",
   genesisFile: "https://testnet.minervachain.org/genesis.json",
   bootnodesFile: "https://testnet.minervachain.org/bootnodes.json",
   genesisHash: "0x364c9c46ce915db7a4bbd746fabbab83a07ae3626773830090b4704a9799af38",
@@ -34,6 +38,36 @@ export const TESTNET = {
 
 export const DEVNET = { chainId: 77137, profile: "minerva-devnet" } as const;
 export const MAINNET = { chainId: 77139, status: "reserved; no genesis" } as const;
+
+export const TOKEN = {
+  name: "Minerva",
+  symbol: "MRV",
+  decimals: 18,
+  chain: "Robinhood Chain",
+  chainId: 4663,
+  address: "0xBCc08d83dEFafd003ec20dBAB1De2bf9E9E5E880",
+  explorer: "https://robinhoodchain.blockscout.com/token/0xBCc08d83dEFafd003ec20dBAB1De2bf9E9E5E880",
+  chart: "https://dexscreener.com/robinhood/0xf967a79f47a9a82d31f137d201319e997e8237ac39539d977b1657e8c1ce7b7c",
+  chartEmbed:
+    "https://dexscreener.com/robinhood/0xf967a79f47a9a82d31f137d201319e997e8237ac39539d977b1657e8c1ce7b7c?embed=1&theme=dark&trades=0&info=0",
+  /** totalSupply() read on 2026-12-03; the token has no mint function reachable by anyone. */
+  totalSupply: "994,141,665",
+  totalSupplyReadOn: "2026-12-03",
+} as const;
+
+/**
+ * Supply decision of 2026-12-03: the ERC-20 MRV on Robinhood Chain is backed one for one by a
+ * bridge reserve locked in the native vault at Minerva mainnet genesis. Mining issuance and the
+ * migration reserve come on top. This supersedes the 26,500,000 MRV cap in the original whitepaper.
+ */
+export const SUPPLY = {
+  bridgeReserve: "994,141,665",
+  mining: "21,000,000",
+  migrationReserve: "1,000,000",
+  total: "1,016,141,665",
+  supersededCap: "26,500,000",
+  decidedOn: "2026-12-03",
+} as const;
 
 export const WALLET = {
   version: "0.2.1",

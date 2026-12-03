@@ -549,10 +549,10 @@ async function readMinervaAccountContract<T>(
 export function defaultMinervaIndexerUrl(config: MinervaSdkConfig = {}): string {
   if (config.indexerUrl) return config.indexerUrl;
   const network = resolveNetworkConfig(config);
-  if (network.blockExplorerUrls[0]?.startsWith("http://127.0.0.1") || network.blockExplorerUrls.length === 0) {
-    return LOCAL_DEVNET_INDEXER_URL;
-  }
-  return `${explorerUrlForSdkConfig(config).replace(/\/$/, "")}/api/indexer`;
+  // The public indexer lives next to the RPC on the same host (nginx routes /rpc and /api/indexer).
+  const rpcUrl = network.rpcUrls[0];
+  if (!rpcUrl || /^https?:\/\/(127\.0\.0\.1|localhost)(:|\/|$)/.test(rpcUrl)) return LOCAL_DEVNET_INDEXER_URL;
+  return `${new URL(rpcUrl).origin}/api/indexer`;
 }
 
 export function explorerTxUrl(hash: string, config: MinervaSdkConfig = {}): string {

@@ -81,6 +81,18 @@ export default function NetworkPage() {
               <dd>{TESTNET.rpc} (POST, rate limited)</dd>
             </div>
             <div className="kv">
+              <dt>Explorer</dt>
+              <dd>
+                <a href={TESTNET.explorer} className="link" rel="noreferrer noopener">
+                  {TESTNET.explorer}
+                </a>
+              </dd>
+              <dt>Blockscout (independent)</dt>
+              <dd>
+                <a href={TESTNET.blockscout} className="link" rel="noreferrer noopener">
+                  {TESTNET.blockscout}
+                </a>
+              </dd>
               <dt>Faucet · relayer · indexer</dt>
               <dd>
                 {TESTNET.faucet} · {TESTNET.relayer} · {TESTNET.indexer}

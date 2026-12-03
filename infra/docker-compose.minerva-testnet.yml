@@ -63,22 +63,62 @@ services:
     ports:
       - "127.0.0.1:18548:18548"
 
+  # Non-mining archive node for Blockscout (infra/blockscout): keeps every historical state and
+  # exposes the debug namespace, which the pruned public node does not. Peers with the public node
+  # through the published p2p port; RPC is local only.
+  minerva-archive-node:
+    image: ${MINERVA_COREGETH_IMAGE:-minerva/minerva-geth:local}
+    restart: unless-stopped
+    depends_on: [minerva-node]
+    environment:
+      MINERVA_NETWORK: ${MINERVA_NETWORK:-minerva-testnet}
+      MINERVA_NETWORK_ID: ${MINERVA_NETWORK_ID:-77138}
+      MINERVA_GENESIS_HASH: ${MINERVA_GENESIS_HASH:-}
+      MINERVA_BOOTNODES: ${MINERVA_ARCHIVE_BOOTNODES:-${MINERVA_BOOTNODES:-}}
+      MINERVA_P2P_TCP_PORT: "30304"
+      MINERVA_GCMODE: archive
+      MINERVA_HTTP_API: eth,net,web3,minerva,txpool,debug
+      MINERVA_MAX_PEERS: "8"
+    volumes:
+      - ${MINERVA_GENESIS_HOST_FILE:-../clients/minerva-node/config/minerva-testnet/genesis.json}:/genesis.json:ro
+      - minerva-testnet-archive-data:/data
+    ports:
+      - "127.0.0.1:${MINERVA_ARCHIVE_RPC_PORT:-8547}:8545"
+
   indexer:
     image: ${MINERVA_SERVICES_IMAGE:-minerva/network-services:local}
     restart: unless-stopped
     depends_on: [minerva-node]
-    command: ["node", "services/indexer/dist/index.js"]
+    command: ["node", "--no-warnings=ExperimentalWarning", "services/indexer/dist/index.js"]
     environment:
       MINERVA_NETWORK: ${MINERVA_NETWORK:-minerva-testnet}
       MINERVA_RPC_URL: http://minerva-node:8545
       MINERVA_INDEXER_PORT: "18549"
       MINERVA_INDEXER_DATA_DIR: /data/indexer
+      MINERVA_INDEXER_BATCH_BLOCKS: "200"
+      MINERVA_INDEXER_PUBLIC_URL: https://testnet.minervachain.org/api/indexer
+      MINERVA_EXPLORER_PUBLIC_URL: https://testnet.minervachain.org/explorer
       MINERVA_FAUCET_ADDRESS: ${MINERVA_FAUCET_TREASURY_VAULT:-}
     volumes:
       - minerva-testnet-indexer:/data/indexer
     ports:
       - "127.0.0.1:18549:18549"
 
+  explorer:
+    image: ${MINERVA_SERVICES_IMAGE:-minerva/network-services:local}
+    restart: unless-stopped
+    depends_on: [indexer]
+    working_dir: /repo/apps/explorer
+    command: ["node", "node_modules/next/dist/bin/next", "start", "--port", "3050"]
+    environment:
+      NODE_ENV: production
+      NEXT_TELEMETRY_DISABLED: "1"
+      # Must match the EXPLORER_BASE_PATH the image was built with (next start re-reads the config).
+      NEXT_PUBLIC_BASE_PATH: /explorer
+    ports:
+      - "127.0.0.1:18550:3050"
+
 volumes:
   minerva-testnet-data: {}
+  minerva-testnet-archive-data: {}
   minerva-testnet-indexer:

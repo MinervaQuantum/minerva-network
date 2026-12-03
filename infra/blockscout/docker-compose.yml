@@ -1,0 +1,148 @@
+# Blockscout for the Minerva testnet: an independent explorer next to apps/explorer.
+#
+# Images: the public ghcr.io/blockscout images stop at backend 9.0.2 / frontend v2.3.5, whose
+# transaction decoder cannot take the null v/r/s of MinervaPQTxV1. Build the current releases
+# from source on the host (see README.md) and point BLOCKSCOUT_BACKEND_IMAGE / FRONTEND_IMAGE at them.
+#
+# Secrets come from an env file outside the repo (/opt/minerva/secrets/blockscout.env):
+#   BLOCKSCOUT_DB_PASSWORD, BLOCKSCOUT_STATS_DB_PASSWORD, BLOCKSCOUT_SECRET_KEY_BASE
+#
+# Run on the testnet host:
+#   cd /opt/minerva/blockscout && docker compose --env-file /opt/minerva/secrets/blockscout.env up -d
+name: minerva-blockscout
+
+services:
+  redis-db:
+    image: redis:alpine
+    restart: unless-stopped
+    command: redis-server
+    volumes:
+      - redis-data:/data
+
+  db:
+    image: postgres:17
+    restart: unless-stopped
+    shm_size: 256m
+    command: postgres -c 'max_connections=200' -c 'client_connection_check_interval=60000'
+    environment:
+      POSTGRES_DB: blockscout
+      POSTGRES_USER: blockscout
+      POSTGRES_PASSWORD: ${BLOCKSCOUT_DB_PASSWORD:?set BLOCKSCOUT_DB_PASSWORD in the secrets env file}
+    volumes:
+      - db-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U blockscout -d blockscout"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 10s
+
+  backend:
+    image: ${BLOCKSCOUT_BACKEND_IMAGE:-minerva/blockscout-backend:12.1.0}
+    restart: unless-stopped
+    stop_grace_period: 5m
+    depends_on:
+      db:
+        condition: service_healthy
+      redis-db:
+        condition: service_started
+    command: sh -c "bin/blockscout eval \"Elixir.Explorer.ReleaseTasks.create_and_migrate()\" && bin/blockscout start"
+    env_file:
+      - envs/backend.env
+    environment:
+      DATABASE_URL: postgresql://blockscout:${BLOCKSCOUT_DB_PASSWORD}@db:5432/blockscout
+      SECRET_KEY_BASE: ${BLOCKSCOUT_SECRET_KEY_BASE:?set BLOCKSCOUT_SECRET_KEY_BASE in the secrets env file}
+    volumes:
+      - backend-logs:/app/logs
+      - backend-dets:/app/dets
+    networks:
+      - default
+      - minerva
+
+  visualizer:
+    image: ${BLOCKSCOUT_VISUALIZER_IMAGE:-ghcr.io/blockscout/visualizer:latest}
+    restart: unless-stopped
+    environment:
+      VISUALIZER__SERVER__GRPC__ENABLED: "false"
+
+  smart-contract-verifier:
+    image: ${BLOCKSCOUT_SC_VERIFIER_IMAGE:-ghcr.io/blockscout/smart-contract-verifier:latest}
+    restart: unless-stopped
+    env_file:
+      - envs/smart-contract-verifier.env
+    # Compilers are downloaded on demand into the container's /tmp (the service runs unprivileged,
+    # so a root-owned named volume there is not writable).
+
+  sig-provider:
+    image: ${BLOCKSCOUT_SIG_PROVIDER_IMAGE:-ghcr.io/blockscout/sig-provider:latest}
+    restart: unless-stopped
+
+  stats-db:
+    image: postgres:17
+    restart: unless-stopped
+    shm_size: 256m
+    command: postgres -c 'max_connections=200'
+    environment:
+      POSTGRES_DB: stats
+      POSTGRES_USER: stats
+      POSTGRES_PASSWORD: ${BLOCKSCOUT_STATS_DB_PASSWORD:?set BLOCKSCOUT_STATS_DB_PASSWORD in the secrets env file}
+    volumes:
+      - stats-db-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U stats -d stats"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 10s
+
+  stats:
+    image: ${BLOCKSCOUT_STATS_IMAGE:-ghcr.io/blockscout/stats:latest}
+    restart: unless-stopped
+    depends_on:
+      stats-db:
+        condition: service_healthy
+      backend:
+        condition: service_started
+    env_file:
+      - envs/stats.env
+    environment:
+      STATS__DB_URL: postgres://stats:${BLOCKSCOUT_STATS_DB_PASSWORD}@stats-db:5432/stats
+      STATS__BLOCKSCOUT_DB_URL: postgresql://blockscout:${BLOCKSCOUT_DB_PASSWORD}@db:5432/blockscout
+      STATS__CREATE_DATABASE: "true"
+      STATS__RUN_MIGRATIONS: "true"
+
+  frontend:
+    image: ${BLOCKSCOUT_FRONTEND_IMAGE:-minerva/blockscout-frontend:2.13.1}
+    restart: unless-stopped
+    depends_on:
+      - backend
+    env_file:
+      - envs/frontend.env
+
+  proxy:
+    image: nginx:alpine
+    restart: unless-stopped
+    depends_on:
+      - backend
+      - frontend
+      - stats
+    volumes:
+      - ./proxy:/etc/nginx/templates:ro
+    environment:
+      BACK_PROXY_PASS: http://backend:4000
+      FRONT_PROXY_PASS: http://frontend:3000
+    ports:
+      - "127.0.0.1:${BLOCKSCOUT_PROXY_PORT:-18560}:80"
+
+networks:
+  # The node's compose network, so the backend reaches the RPC at http://minerva-node:8545 directly.
+  minerva:
+    external: true
+    name: ${MINERVA_NODE_NETWORK:-minerva-testnet_default}
+
+volumes:
+  redis-data: {}
+  db-data: {}
+  stats-db-data: {}
+  backend-logs: {}
+  backend-dets: {}

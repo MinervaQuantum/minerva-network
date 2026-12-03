@@ -27,6 +27,7 @@ const COLUMNS: { title: string; links: { href: string; label: string; external?:
       { href: "/core-v1/", label: "Core v1 evidence" },
       { href: "/docs/threat-model/", label: "Threat model" },
       { href: "/bridge/", label: "Bridge status and risk" },
+      { href: "/token/", label: "MRV token contract" },
     ],
   },
   {

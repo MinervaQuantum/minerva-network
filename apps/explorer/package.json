@@ -1,0 +1,27 @@
+{
+  "name": "@minerva/explorer",
+  "version": "0.1.0",
+  "private": true,
+  "scripts": {
+    "dev": "next dev --port 3050",
+    "build": "next build",
+    "start": "next start --port 3050",
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "test": "tsx --tsconfig tsconfig.test.json app/smoke.test.tsx"
+  },
+  "dependencies": {
+    "@minervaquantum/chain-config": "workspace:*",
+    "marked": "^15.0.6",
+    "next": "^15.2.3",
+    "react": "^19.0.0",
+    "react-dom": "^19.0.0",
+    "viem": "^2.38.5"
+  },
+  "devDependencies": {
+    "@types/node": "^22.15.3",
+    "@types/react": "^19.0.10",
+    "@types/react-dom": "^19.0.4",
+    "tsx": "^4.19.2",
+    "typescript": "^5.9.3"
+  }
+}

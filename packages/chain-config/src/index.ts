@@ -66,7 +66,7 @@ export const MINERVA_MIGRATION_RESERVE =
 export const MINERVA_TESTNET_RPC_URL = "https://testnet.minervachain.org/rpc" as const;
 export const MINERVA_TESTNET_FAUCET_URL = "https://testnet.minervachain.org" as const;
 export const MINERVA_TESTNET_PQ_RELAYER_URL = "https://testnet.minervachain.org" as const;
-export const MINERVA_TESTNET_EXPLORER_URL = "" as const;
+export const MINERVA_TESTNET_EXPLORER_URL = "https://testnet.minervachain.org/explorer" as const;
 export const MINERVA_TESTNET_SECONDARY_RPC_URL = MINERVA_TESTNET_RPC_URL;
 export const MINERVA_TESTNET_SECONDARY_EXPLORER_URL = MINERVA_TESTNET_EXPLORER_URL;
 export const MINERVA_TESTNET_SECONDARY_FAUCET_URL = MINERVA_TESTNET_FAUCET_URL;
@@ -210,7 +210,7 @@ export const minervaTestnet: MinervaNetworkConfig = {
   chainId: 77138,
   networkId: 77138,
   rpcUrls: [MINERVA_TESTNET_RPC_URL],
-  blockExplorerUrls: [],
+  blockExplorerUrls: [MINERVA_TESTNET_EXPLORER_URL],
   faucetUrls: [MINERVA_TESTNET_FAUCET_URL],
 };
 

@@ -2,7 +2,7 @@
 pragma solidity ^0.8.24;
 
 /// @title MinervaMigrationReserve
-/// @notice Holds the migration allocation (1,000,000 MRV on mainnet, inside the 26,500,000 cap)
+/// @notice Holds the migration allocation (1,000,000 MRV on mainnet; see docs/05-supply-statement.md)
 /// and pays it out through a one-way claim path:
 ///   - the controller (a PQ-controlled Minerva Account) sets one Merkle root over
 ///     (recipient, amount) leaves, once, with a claim deadline and the total it allocates;

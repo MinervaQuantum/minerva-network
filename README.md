@@ -18,7 +18,7 @@ The first local milestone is:
 - a local CoreGeth fork with the native ML-DSA-65 verifier precompile at `0x0000000000000000000000000000000000004D00`
 - PQ-only default Minerva smart accounts
 - deterministic account factory deployment
-- faucet, dev PQ relayer, indexer, and explorer-lite service surfaces
+- faucet, dev PQ relayer, indexer (SQLite), explorer (Next.js) and explorer-lite service surfaces
 
 The default account model is not ECDSA. Minerva Accounts are `0x` smart accounts controlled by ML-DSA authorization.
 
@@ -70,7 +70,8 @@ pnpm contracts:deploy:devnet
 pnpm rpc:start
 pnpm faucet:start
 pnpm pq-relayer:start
-pnpm explorer:start
+pnpm indexer:start
+pnpm explorer-lite:start
 pnpm devnet:pq-smoke
 pnpm devnet:pq-admin-smoke
 pnpm devnet:explorer-smoke
@@ -84,7 +85,22 @@ pnpm devnet:stop
 pnpm devnet:reset
 ```
 
-Explorer-lite proof views are available when `pnpm explorer:start` and `pnpm indexer:start` are running:
+## Explorer
+
+The public testnet explorer is https://testnet.minervachain.org/explorer (`apps/explorer`, a Next.js
+app) over the indexer at https://testnet.minervachain.org/api/indexer (`services/indexer`, SQLite
+store; API in `docs/explorer/indexer-api.md`). It shows blocks, MinervaPQTxV1 transactions with their
+ML-DSA-65 authorization, PQ accounts, tokens, contracts with verified sources, proof bundles and
+daily charts. Locally: `pnpm indexer:start` then `pnpm explorer:start` (port 3050; set
+`NEXT_PUBLIC_INDEXER_URL=http://127.0.0.1:18549`). Contract verification: `pnpm explorer:verify-contracts`
+submits the Foundry standard JSON of the known contracts to an indexer (`MINERVA_INDEXER_URL`).
+
+An independent upstream Blockscout runs next to it at https://blockscout.minervachain.org
+(`infra/blockscout`, built from the Blockscout v12.1.0 / frontend v2.13.1 sources without patches)
+against a dedicated archive node (`minerva-archive-node` in `infra/docker-compose.minerva-testnet.yml`),
+so anyone can cross-check what the Minerva explorer shows. See `infra/blockscout/README.md`.
+
+Explorer-lite proof views are available when `pnpm explorer-lite:start` and `pnpm indexer:start` are running:
 
 ```text
 http://127.0.0.1:18547/proofs/pq-accounts

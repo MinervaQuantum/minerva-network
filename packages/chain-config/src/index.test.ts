@@ -57,7 +57,7 @@ assert.equal(MINERVA_TESTNET_RPC_URL, "https://testnet.minervachain.org/rpc");
 assert.equal(MINERVA_TESTNET_FAUCET_URL, "https://testnet.minervachain.org");
 assert.equal(MINERVA_TESTNET_PQ_RELAYER_URL, "https://testnet.minervachain.org");
 assert.equal(minervaTestnet.rpcUrls[0], MINERVA_TESTNET_RPC_URL);
-assert.equal(minervaTestnet.blockExplorerUrls.length, 0);
+assert.deepEqual(minervaTestnet.blockExplorerUrls, ["https://testnet.minervachain.org/explorer"]);
 assert.equal(minervaTestnet.faucetUrls[0], MINERVA_TESTNET_FAUCET_URL);
 assert.equal(defaultMinervaRpcUrl(minervaTestnet), "https://testnet.minervachain.org/rpc");
 assert.equal(defaultMinervaExecutionRpcUrl(minervaTestnet), "https://testnet.minervachain.org/rpc");

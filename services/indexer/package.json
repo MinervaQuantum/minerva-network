@@ -1,16 +1,17 @@
 {
   "name": "@minerva/indexer",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "private": true,
   "type": "module",
   "scripts": {
-    "dev": "tsx src/index.ts",
+    "dev": "tsx --no-warnings=ExperimentalWarning src/index.ts",
     "build": "tsc -p tsconfig.json",
     "typecheck": "tsc -p tsconfig.json --noEmit",
-    "test": "tsx src/index.test.ts"
+    "test": "tsx --no-warnings=ExperimentalWarning src/index.test.ts"
   },
   "dependencies": {
-    "@minervaquantum/chain-config": "workspace:*"
+    "@minervaquantum/chain-config": "workspace:*",
+    "solc": "^0.8.30",
+    "viem": "^2.38.5"
   }
 }
-

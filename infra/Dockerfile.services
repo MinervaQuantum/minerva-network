@@ -1,8 +1,12 @@
-# Minerva network services (faucet API, PQ relayer API). Build from the repository root:
+# Minerva network services (faucet API, PQ relayer API, indexer, explorer). Build from the repository root:
 #   docker build -f infra/Dockerfile.services -t minerva/network-services:local .
-# One image, two commands (see infra/docker-compose.minerva-testnet.yml):
+# One image, several commands (see infra/docker-compose.minerva-testnet.yml):
 #   node services/faucet-api/dist/index.js
 #   node services/pq-relayer-api/dist/index.js
+#   node --no-warnings=ExperimentalWarning services/indexer/dist/index.js
+#   node node_modules/next/dist/bin/next start --port 3050   (working dir apps/explorer)
+# The explorer is a Next.js app; its NEXT_PUBLIC_* values are inlined at build time, so pass
+# them as build args (defaults target the public testnet host).
 FROM node:22-bookworm-slim AS build
 RUN corepack enable && corepack prepare pnpm@10.18.2 --activate
 WORKDIR /repo
@@ -13,9 +17,22 @@ COPY apps ./apps
 RUN pnpm install --frozen-lockfile
 RUN pnpm --filter './packages/**' run build \
  && pnpm --filter @minerva/faucet-api --filter @minerva/pq-relayer-api --filter @minerva/indexer run build
+ARG EXPLORER_BASE_PATH=/explorer
+ARG EXPLORER_SITE_URL=https://testnet.minervachain.org/explorer
+ARG EXPLORER_INDEXER_URL=https://testnet.minervachain.org/api/indexer
+ARG EXPLORER_RPC_URL=https://testnet.minervachain.org/rpc
+ARG EXPLORER_BRIDGE_URL=https://testnet.minervachain.org/bridge
+ENV NEXT_TELEMETRY_DISABLED=1
+RUN NEXT_PUBLIC_BASE_PATH=$EXPLORER_BASE_PATH NEXT_PUBLIC_SITE_URL=$EXPLORER_SITE_URL \
+    NEXT_PUBLIC_INDEXER_URL=$EXPLORER_INDEXER_URL NEXT_PUBLIC_MINERVA_RPC_URL=$EXPLORER_RPC_URL \
+    NEXT_PUBLIC_BRIDGE_URL=$EXPLORER_BRIDGE_URL \
+    pnpm --filter @minerva/explorer run build
 
 FROM node:22-bookworm-slim
+ARG EXPLORER_BASE_PATH=/explorer
 ENV NODE_ENV=production
+# `next start` re-reads next.config.ts, so the base path must also be present at runtime.
+ENV NEXT_PUBLIC_BASE_PATH=$EXPLORER_BASE_PATH
 WORKDIR /repo
 COPY --from=build /repo ./
 RUN apt-get update && apt-get install -y --no-install-recommends curl && rm -rf /var/lib/apt/lists/* \
