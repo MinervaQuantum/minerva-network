@@ -7,11 +7,11 @@ import { TOKEN } from "@/lib/site";
 
 const MINERVA_TESTNET = {
   chain: "Minerva testnet (chain 77138)",
-  deployedOn: "3 December 2026",
+  deployedOn: "4 December 2026",
   contracts: [
-    ["Native bridge vault", "0xda32fDd8f5C7B867f21FB5743EB06E779Afc4abF"],
+    ["Native bridge vault", "0x3Fb3777e302e2d9bfea2C70F7BC70fC43ee8682b"],
     ["Message registry", "0xB5dC041b085407a1c477a351cB6550FB7cA09946"],
-    ["Guardian verifier", "0xeF5a746d7C5b59Cf069d289c49Aeb47173Bb154c"],
+    ["Guardian verifier (ML-DSA-65)", "0x926Bb1D7bB85F279BFC2650F3B437Fbc7Fb3b076"],
   ],
 } as const;
 

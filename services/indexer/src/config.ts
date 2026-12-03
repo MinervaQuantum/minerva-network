@@ -64,8 +64,10 @@ export const builtinLabels: Record<string, string> = {
 
 const testnetLabels: Record<string, string> = {
   "0xb5dc041b085407a1c477a351cb6550fb7ca09946": "Bridge · MinervaBridgeMessageRegistry",
-  "0xef5a746d7c5b59cf069d289c49aeb47173bb154c": "Bridge · MinervaBridgeGuardianVerifier",
-  "0xda32fdd8f5c7b867f21fb5743eb06e779afc4abf": "Bridge · MinervaNativeBridgeVault",
+  "0x926bb1d7bb85f279bfc2650f3b437fbc7fb3b076": "Bridge · MinervaPQGuardianVerifier",
+  "0x3fb3777e302e2d9bfea2c70f7bc70fc43ee8682b": "Bridge · MinervaNativeBridgeVault",
+  "0xef5a746d7c5b59cf069d289c49aeb47173bb154c": "Bridge · MinervaBridgeGuardianVerifier (retired 2026-12-04)",
+  "0xda32fdd8f5c7b867f21fb5743eb06e779afc4abf": "Bridge · MinervaNativeBridgeVault (retired 2026-12-04)",
   "0x7d299e92bbbb91391e76c0be61c199bef8099b05": "Bridge relayer",
   "0xefb69f63b065c268e4784eeaac274f11a9c4ded9": "Bridge admin",
   "0x411f287585f9aeacfa1a03a229662e89b2e5b6f1": "MinervaTestToken (MTT)",

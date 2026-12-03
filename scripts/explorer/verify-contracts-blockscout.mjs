@@ -33,7 +33,8 @@ const CONTRACTS = [
   { project: NETWORK, address: "0xa3cb144C854317C247611dF08B8970792e521956", name: "src/test/MinervaTestCollectible.sol:MinervaTestCollectible" },
   { project: BRIDGE, address: "0xB5dC041b085407a1c477a351cB6550FB7cA09946", name: "src/MinervaBridgeMessageRegistry.sol:MinervaBridgeMessageRegistry" },
   { project: BRIDGE, address: "0xeF5a746d7C5b59Cf069d289c49Aeb47173Bb154c", name: "src/MinervaBridgeGuardianVerifier.sol:MinervaBridgeGuardianVerifier" },
-  { project: BRIDGE, address: "0xda32fDd8f5C7B867f21FB5743EB06E779Afc4abF", name: "src/MinervaNativeBridgeVault.sol:MinervaNativeBridgeVault" },
+  { project: BRIDGE, address: "0x3Fb3777e302e2d9bfea2C70F7BC70fC43ee8682b", name: "src/MinervaNativeBridgeVault.sol:MinervaNativeBridgeVault" },
+  { project: BRIDGE, address: "0x926Bb1D7bB85F279BFC2650F3B437Fbc7Fb3b076", name: "src/MinervaPQGuardianVerifier.sol:MinervaPQGuardianVerifier" },
 ];
 
 function standardJsonInput(project, address, name) {

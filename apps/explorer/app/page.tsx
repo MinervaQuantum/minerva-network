@@ -125,7 +125,7 @@ export default function Home() {
       <p className="ex-small dim" style={{ maxWidth: 800 }}>
         Minerva transactions of type 0x4d (MinervaPQTxV1) carry an ML-DSA-65 public key and signature instead of a secp256k1 signature. The explorer shows both the key commitment and the raw
         material for every one of them. Addresses shown with a tag are labelled system or bridge contracts; see {" "}
-        <Link href="/proofs">Proofs</Link> for downloadable evidence bundles, or the bridge vault at <Hash value="0xda32fdd8f5c7b867f21fb5743eb06e779afc4abf" head={6} tail={4} copy={false} /> ({truncate("MinervaNativeBridgeVault", 24, 0)}).
+        <Link href="/proofs">Proofs</Link> for downloadable evidence bundles, or the bridge vault at <Hash value="0x3fb3777e302e2d9bfea2c70f7bc70fc43ee8682b" head={6} tail={4} copy={false} /> ({truncate("MinervaNativeBridgeVault", 24, 0)}).
       </p>
     </>
   );

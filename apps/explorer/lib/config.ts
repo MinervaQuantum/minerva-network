@@ -6,7 +6,7 @@ export const CHAIN_NAME = "Minerva testnet";
 export const CHAIN_ID = 77138;
 export const MRV_SYMBOL = "MRV";
 /** The native bridge vault on the testnet; transactions to it link to the bridge tracker. */
-export const BRIDGE_VAULT = "0xda32fdd8f5c7b867f21fb5743eb06e779afc4abf";
+export const BRIDGE_VAULT = "0x3fb3777e302e2d9bfea2c70f7bc70fc43ee8682b";
 
 /** Project links shown in the navigation and footer. */
 export const SOCIAL = {
