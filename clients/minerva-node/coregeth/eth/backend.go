@@ -368,6 +368,9 @@ func (s *Ethereum) APIs() []rpc.API {
 			Namespace: "eth",
 			Service:   NewEthereumAPI(s),
 		}, {
+			Namespace: "minerva",
+			Service:   NewMinervaNodeAPI(s),
+		}, {
 			Namespace: "miner",
 			Service:   NewMinerAPI(s),
 		}, {

@@ -51,6 +51,8 @@ transactions.rlp
 dist/
 out/
 build/
+# The website route /build is source, not a build output.
+!apps/web/app/build/
 coverage/
 *.tsbuildinfo
 .turbo/
