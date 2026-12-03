@@ -92,7 +92,15 @@ if [[ "${DRY_RUN}" == "1" ]]; then
 fi
 
 for package_path in "${PACKAGES[@]}"; do
-  log "publishing ${package_path}"
+  # Idempotent: a version that is already on the registry is skipped, so republishing one
+  # package of the stack does not need the others bumped.
+  package_name="$(node -p "require('${ROOT_DIR}/${package_path}/package.json').name")"
+  package_version="$(node -p "require('${ROOT_DIR}/${package_path}/package.json').version")"
+  if npm view "${package_name}@${package_version}" version >/dev/null 2>&1; then
+    log "skipping ${package_name}@${package_version}: already published"
+    continue
+  fi
+  log "publishing ${package_name}@${package_version}"
   (
     cd "${ROOT_DIR}/${package_path}"
     publish_args=(publish --access public --no-git-checks)
@@ -103,4 +111,4 @@ for package_path in "${PACKAGES[@]}"; do
   )
 done
 
-log "published @minervaquantum/chain-config, @minervaquantum/pq-native-tx, and @minervaquantum/sdk"
+log "SDK stack is up to date on npm: @minervaquantum/chain-config, @minervaquantum/pq-native-tx, @minervaquantum/sdk"
