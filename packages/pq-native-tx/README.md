@@ -19,7 +19,7 @@ const keyPair = generateMLDSA65KeyPair();
 const from = deriveMinervaPQAccountAddress(keyPair.publicKey);
 
 const signed = signMinervaPQTxV1({
-  chainId: 77138,
+  chainId: 77139, // Minerva mainnet; 77138 for the testnet
   nonce: 0n,
   gasTipCap: 1_000_000_000n,
   gasFeeCap: 2_000_000_000n,

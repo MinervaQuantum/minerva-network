@@ -12,9 +12,11 @@ set -euo pipefail
 ROOT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
 COREGETH_DIR="$ROOT_DIR/clients/minerva-node/coregeth"
 NETWORK="${MINERVA_NETWORK:-minerva-testnet}"
+# Genesis balances the preflight accepts: the allocations named in MErva/docs/05-supply-statement.md
+# (mainnet: migration reserve 0x...0205 and the bridge reserve in the native vault 0x...0303).
 case "$NETWORK" in
-  minerva-testnet) CHAIN_ID=77138 ;;
-  minerva-mainnet) CHAIN_ID=77139 ;;
+  minerva-testnet) CHAIN_ID=77138; ALLOWED_PREFUNDS="${MINERVA_ALLOWED_PREFUNDS:-}" ;;
+  minerva-mainnet) CHAIN_ID=77139; ALLOWED_PREFUNDS="${MINERVA_ALLOWED_PREFUNDS:-0x0000000000000000000000000000000000000205,0x0000000000000000000000000000000000000303}" ;;
   *) echo "[minerva-launch] MINERVA_NETWORK must be minerva-testnet or minerva-mainnet (got $NETWORK)" >&2; exit 1 ;;
 esac
 GENESIS="${MINERVA_GENESIS_FILE:-$ROOT_DIR/clients/minerva-node/config/$NETWORK/genesis.json}"
@@ -103,7 +105,8 @@ MINERVA_P2P_TCP_PORT=$TCP_PORT
 MINERVA_P2P_UDP_PORT=$UDP_PORT
 MINERVA_P2P_NAT=$P2P_NAT
 MINERVA_DISCOVERY=1
-MINERVA_HTTP_API=eth,net,web3,minerva,minerva,txpool
+MINERVA_HTTP_API=eth,net,web3,minerva,txpool
+MINERVA_ALLOWED_PREFUNDS=$ALLOWED_PREFUNDS
 # A Minerva account (PQ-controlled) that receives block rewards and the 30 % base-fee share.
 # Leave empty on a non-mining node; never an EOA.
 MINERVA_MINER_ETHERBASE=

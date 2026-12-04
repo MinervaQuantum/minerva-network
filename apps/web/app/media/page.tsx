@@ -60,7 +60,7 @@ export default function MediaPage() {
             </li>
           ))}
         </ul>
-        <p className="mono mt-4 text-[12px] text-ink-2">
+        <p className="mono mt-4 text-[13px] text-ink-2">
           Technical claims on this site are made only where the{" "}
           <a href="/core-v1/" className="link">
             verification status

@@ -43,7 +43,7 @@ export function WalletSection() {
                 </li>
               ))}
             </ul>
-            <p className="mono mt-4 text-[12px] text-ink-2">
+            <p className="mono mt-4 text-[13px] text-ink-2">
               <a href={`${WALLET.downloads}SHA256SUMS`} className="link" rel="noreferrer noopener">
                 SHA256SUMS
               </a>{" "}

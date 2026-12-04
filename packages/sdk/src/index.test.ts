@@ -69,10 +69,10 @@ assert.equal(client.network.chainId, 77138);
 assert.equal(client.rpcUrl, "https://testnet.minervachain.org/rpc");
 assert.equal(createMinervaClient({ networkName: "devnet", fetch: fetchMock }).network.chainId, minervaDevnet.chainId);
 assert.equal(createMinervaClient({ networkName: "testnet", fetch: fetchMock }).rpcUrl, MINERVA_TESTNET_RPC_URL);
-assert.throws(
-  () => createMinervaClient({ network: minervaMainnet, fetch: fetchMock }),
-  /no default Minerva RPC URL configured/,
-);
+assert.equal(createMinervaClient({ network: minervaMainnet, fetch: fetchMock }).rpcUrl, "https://mainnet.minervachain.org/rpc");
+assert.equal(createMinervaClient({ networkName: "mainnet", fetch: fetchMock }).network.chainId, 77139);
+assert.equal(createMinervaClient({ networkName: "minerva-mainnet", fetch: fetchMock }).network.chainId, 77139);
+assert.equal(createMinervaClient({ networkName: "minerva-devnet", fetch: fetchMock }).network.chainId, 77137);
 assert.equal(await client.getChainId(), 77138);
 assert.equal(await client.assertChainId(), 77138);
 assert.equal(await client.getBlockNumber(), 42n);

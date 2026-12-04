@@ -52,7 +52,7 @@ export default function AccountsPage() {
             {LIFECYCLE.map((item, i) => (
               <li key={item.step} className="relative">
                 <div className="flex items-center gap-3">
-                  <span className="mono flex h-8 w-8 items-center justify-center border border-pale-ink-2 text-[12px]">{i + 1}</span>
+                  <span className="mono flex h-8 w-8 items-center justify-center border border-pale-ink-2 text-[13px]">{i + 1}</span>
                   {i < LIFECYCLE.length - 1 ? <span className="hidden h-px flex-1 bg-pale-line md:block" aria-hidden="true" /> : null}
                 </div>
                 <h3 className="mt-5 font-display text-[20px]">{item.step}</h3>

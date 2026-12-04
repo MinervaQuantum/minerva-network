@@ -1,6 +1,6 @@
 {
   "name": "@minervaquantum/sdk",
-  "version": "0.3.1",
+  "version": "0.4.0",
   "private": false,
   "description": "Official Minerva SDK for MRV balances, PQ-native accounts, Minerva RPC, and wallet integration.",
   "license": "MIT",

@@ -1,4 +1,6 @@
-# Minerva network services (faucet API, PQ relayer API, indexer, explorer). Build from the repository root:
+# Minerva network services (faucet API, PQ relayer API, indexer, explorer). Build from the repository root.
+# The explorer bakes its public URLs in at build time; pass the EXPLORER_* build args for any host other
+# than the testnet (infra/docker-compose.minerva-mainnet.yml lists the mainnet values):
 #   docker build -f infra/Dockerfile.services -t minerva/network-services:local .
 # One image, several commands (see infra/docker-compose.minerva-testnet.yml):
 #   node services/faucet-api/dist/index.js
@@ -22,10 +24,11 @@ ARG EXPLORER_SITE_URL=https://testnet.minervachain.org/explorer
 ARG EXPLORER_INDEXER_URL=https://testnet.minervachain.org/api/indexer
 ARG EXPLORER_RPC_URL=https://testnet.minervachain.org/rpc
 ARG EXPLORER_BRIDGE_URL=https://testnet.minervachain.org/bridge
+ARG EXPLORER_BLOCKSCOUT_URL=https://blockscout.minervachain.org
 ENV NEXT_TELEMETRY_DISABLED=1
 RUN NEXT_PUBLIC_BASE_PATH=$EXPLORER_BASE_PATH NEXT_PUBLIC_SITE_URL=$EXPLORER_SITE_URL \
     NEXT_PUBLIC_INDEXER_URL=$EXPLORER_INDEXER_URL NEXT_PUBLIC_MINERVA_RPC_URL=$EXPLORER_RPC_URL \
-    NEXT_PUBLIC_BRIDGE_URL=$EXPLORER_BRIDGE_URL \
+    NEXT_PUBLIC_BRIDGE_URL=$EXPLORER_BRIDGE_URL NEXT_PUBLIC_BLOCKSCOUT_URL=$EXPLORER_BLOCKSCOUT_URL \
     pnpm --filter @minerva/explorer run build
 
 FROM node:22-bookworm-slim
@@ -36,6 +39,9 @@ ENV NEXT_PUBLIC_BASE_PATH=$EXPLORER_BASE_PATH
 WORKDIR /repo
 COPY --from=build /repo ./
 RUN apt-get update && apt-get install -y --no-install-recommends curl && rm -rf /var/lib/apt/lists/* \
- && groupadd -r minerva && useradd -r -g minerva -d /repo minerva && chown -R minerva:minerva /repo
+ && groupadd -r minerva && useradd -r -g minerva -d /repo minerva && chown -R minerva:minerva /repo \
+ && mkdir -p /data/indexer && chown -R minerva:minerva /data
+# /data/indexer is owned by the service user in the image, so a fresh named volume mounted there
+# inherits that ownership (without this the indexer fails with "unable to open database file").
 USER minerva
 CMD ["node", "services/faucet-api/dist/index.js"]

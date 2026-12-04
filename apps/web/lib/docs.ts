@@ -16,6 +16,7 @@ export interface DocEntry {
 const ROOT = path.resolve(process.cwd(), "../../..");
 
 export const DOCS: DocEntry[] = [
+  { slug: "mainnet-config", title: "Minerva mainnet: genesis, bootnodes, endpoints", group: "Network", summary: "Chain id 77139, genesis hash, the two bootnode enodes, genesis allocations, public RPC and relayer, and how to join as a peer.", file: "network/clients/minerva-node/config/minerva-mainnet/README.md" },
   { slug: "testnet-config", title: "Minerva testnet: genesis, bootnode, endpoints", group: "Network", summary: "Chain id 77138, genesis hash, bootnode enode, public RPC, faucet and relayer, and how to join as a peer.", file: "network/clients/minerva-node/config/minerva-testnet/README.md" },
   { slug: "testnet-launch", title: "Testnet launch runbook", group: "Network", summary: "How a Minerva testnet is frozen, launched and checked: genesis, launch material, preflight, node image, doctor.", file: "network/docs/testnet/minerva-launch.md" },
   { slug: "run-devnet", title: "Run a local devnet", group: "Network", summary: "Build the node, start the devnet, run the smoke chain and the services.", file: "network/docs/devnet/run-devnet.md" },

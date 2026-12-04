@@ -2,7 +2,7 @@ import type { Metadata, Viewport } from "next";
 import { Space_Grotesk, Inter, JetBrains_Mono } from "next/font/google";
 import "./globals.css";
 import { TopNav } from "@/components/TopNav";
-import { SITE_URL, SOCIAL } from "@/lib/config";
+import { BRIDGE_URL, SITE_URL, SOCIAL } from "@/lib/config";
 import { TokenStrip, XIcon } from "@/components/Links";
 
 const display = Space_Grotesk({ subsets: ["latin"], display: "swap", variable: "--font-display" });
@@ -45,7 +45,7 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
             </p>
             <p className="ex-foot-links">
               <a href={SOCIAL.website}>minervachain.org</a>
-              <a href="https://testnet.minervachain.org/bridge">Bridge</a>
+              <a href={BRIDGE_URL}>Bridge</a>
               <a href="/api">API</a>
               <a href={SOCIAL.blockscout} title="Independent Blockscout instance for cross-checking">Blockscout</a>
               <a href={SOCIAL.github}>GitHub</a>

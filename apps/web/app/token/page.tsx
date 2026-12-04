@@ -3,7 +3,7 @@ import Link from "next/link";
 import { PageHeader } from "@/components/ui/PageHeader";
 import { StatusChip } from "@/components/ui/StatusChip";
 import { CopyAddress } from "@/components/ui/CopyAddress";
-import { SUPPLY, TESTNET, TOKEN, WALLET } from "@/lib/site";
+import { MAINNET, SUPPLY, TESTNET, TOKEN, WALLET } from "@/lib/site";
 
 export const metadata: Metadata = {
   title: "MRV token",
@@ -31,8 +31,8 @@ const STATUS: [string, "PLANNED" | "IMPLEMENTED" | "LOCALLY TESTED", string][] =
   ["MRV on Robinhood Chain", "IMPLEMENTED", "The contract above is live and trading; it is the only MRV contract Minerva recognises"],
   ["Minerva public testnet (chain 77138)", "IMPLEMENTED", `Live since October 2026 at ${TESTNET.site.replace("https://", "")}; test MRV from the faucet has no value`],
   ["Bridge, Minerva testnet and Robinhood Chain Testnet", "IMPLEMENTED", "Vaults, registries and guardians (threshold 2 of 3) deployed on both testnets on 3 December 2026; test tokens only"],
-  ["Minerva mainnet (chain 77139)", "PLANNED", "No genesis yet. Launch requires the bridge reserve above, a second bootnode and an external review"],
-  ["Bridge with real value", "PLANNED", "Opens with mainnet: ERC-20 MRV redeems for native MRV through the bridge reserve"],
+  ["Minerva mainnet (chain 77139)", "IMPLEMENTED", `Launched ${MAINNET.launchedOn} on two operator nodes; the bridge reserve above sits in the native vault at genesis. No external review has been done yet`],
+  ["Bridge with real value", "IMPLEMENTED", `Open since ${MAINNET.launchedOn}: ERC-20 MRV deposited on Robinhood Chain is released as native MRV from the bridge reserve after finality. The return direction pays out within the inventory the Robinhood Chain vault holds`],
 ];
 
 export default function TokenPage() {
@@ -41,7 +41,7 @@ export default function TokenPage() {
       <PageHeader
         eyebrow="Token"
         title="MRV on Robinhood Chain"
-        lede="One contract, one address. MRV trades on Robinhood Chain today as an ERC-20 and becomes the native coin of the Minerva chain at mainnet, backed one for one by a reserve locked at genesis."
+        lede="One contract, one address. MRV trades on Robinhood Chain as an ERC-20 and is the native coin of the Minerva mainnet, live since 4 December 2026, backed one for one by a reserve locked at genesis."
         art="supply-cap"
         artCaption="Supply"
       />
@@ -72,7 +72,7 @@ export default function TokenPage() {
             </li>
             <li>
               <a href={TOKEN.chart} className="link arrow text-[15px]" rel="noreferrer noopener">
-                Live chart on Dexscreener
+                Chart on Binance Web3
               </a>
             </li>
           </ul>
@@ -145,20 +145,17 @@ export default function TokenPage() {
           <h2 className="eyebrow">Chart</h2>
         </div>
         <div className="lg:col-span-8">
-          <div className="overflow-hidden rounded-sm border border-line bg-navy">
-            <iframe
-              src={TOKEN.chartEmbed}
-              title={`${TOKEN.symbol} price chart on Dexscreener`}
-              className="block h-[420px] w-full sm:h-[520px]"
-              loading="lazy"
-              allow="clipboard-write"
-              referrerPolicy="no-referrer-when-downgrade"
-            />
+          <div className="flex flex-col gap-4 rounded-sm border border-line bg-navy p-6 sm:flex-row sm:items-center sm:justify-between">
+            <div>
+              <p className="font-display text-[18px]">{TOKEN.symbol} / ETH on Robinhood Chain</p>
+              <p className="mt-1 text-[14px] text-ink-2">
+                Prices come from on-chain trades; Minerva does not operate the market and makes no statement about price.
+              </p>
+            </div>
+            <a href={TOKEN.chart} className="btn btn-outline arrow shrink-0" rel="noreferrer noopener">
+              Chart on Binance Web3
+            </a>
           </div>
-          <p className="mono mt-3 text-[12px] text-ink-2">
-            Embedded from Dexscreener. Prices come from on-chain trades on {TOKEN.chain}; Minerva does not operate the
-            market and makes no statement about price.
-          </p>
         </div>
       </section>
 
@@ -168,13 +165,14 @@ export default function TokenPage() {
           {[
             { href: TOKEN.explorer, label: "Add to a wallet from the explorer", note: "Robinhood Chain, chain id 4663", external: true },
             { href: WALLET.chromeWebStore, label: "Minerva Wallet", note: "post-quantum accounts for the Minerva chain", external: true },
+            { href: MAINNET.bridge, label: "Bridge MRV to Minerva", note: "mainnet bridge, deposits open", external: true },
             { href: `${TESTNET.site}/`, label: "Try native MRV on the testnet", note: "faucet, RPC and files", external: true },
           ].map((item) => (
             <li key={item.href} className="panel p-5">
               <a href={item.href} className="link arrow text-[15px]" rel="noreferrer noopener">
                 {item.label}
               </a>
-              <p className="mono mt-2 text-[12px] text-ink-2">{item.note}</p>
+              <p className="mono mt-2 text-[13px] text-ink-2">{item.note}</p>
             </li>
           ))}
         </ul>

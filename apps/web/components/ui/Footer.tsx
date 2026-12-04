@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { BUILD, TESTNET, WALLET, shortHex } from "@/lib/site";
+import { BUILD, MAINNET, TESTNET, WALLET, shortHex } from "@/lib/site";
 
 const COLUMNS: { title: string; links: { href: string; label: string; external?: boolean }[] }[] = [
   {
@@ -16,6 +16,7 @@ const COLUMNS: { title: string; links: { href: string; label: string; external?:
     links: [
       { href: WALLET.downloads, label: `Minerva Wallet ${WALLET.version}`, external: true },
       { href: "/docs/release-process/", label: "Release process and signing" },
+      { href: `${MAINNET.site}/`, label: "Mainnet facts and files", external: true },
       { href: `${TESTNET.site}/`, label: "Testnet facts and files", external: true },
       { href: "/media/", label: "Media and brand assets" },
     ],
@@ -34,8 +35,9 @@ const COLUMNS: { title: string; links: { href: string; label: string; external?:
     title: "Network",
     links: [
       { href: "/network/", label: "Run, mine, participate" },
-      { href: TESTNET.genesisFile, label: "genesis.json", external: true },
-      { href: TESTNET.bootnodesFile, label: "bootnodes.json", external: true },
+      { href: "/roadmap/", label: "Roadmap" },
+      { href: MAINNET.genesisFile, label: "genesis.json", external: true },
+      { href: MAINNET.bootnodesFile, label: "bootnodes.json", external: true },
       { href: "/privacy/", label: "Privacy" },
     ],
   },
@@ -86,7 +88,13 @@ export function Footer() {
               milestone, not a completed certification, and nothing here is an offer or advice.
             </p>
           </div>
-          <dl className="mono grid gap-1 text-[12px] text-ink-2">
+          <dl className="mono grid gap-1 text-[13px] text-ink-2">
+            <div className="flex gap-3">
+              <dt className="uppercase tracking-[0.16em]">Mainnet</dt>
+              <dd>
+                chain {MAINNET.chainId} · genesis {shortHex(MAINNET.genesisHash, 8, 6)}
+              </dd>
+            </div>
             <div className="flex gap-3">
               <dt className="uppercase tracking-[0.16em]">Testnet</dt>
               <dd>

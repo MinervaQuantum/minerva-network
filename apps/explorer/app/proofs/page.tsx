@@ -4,6 +4,7 @@ import Link from "next/link";
 import { endpoints } from "@/lib/api";
 import { useAsync } from "@/lib/hooks";
 import { PROOF_KINDS } from "@/lib/proofs";
+import { RPC_URL } from "@/lib/config";
 import { formatInt } from "@/lib/format";
 import { PageHead, Panel } from "@/components/Ui";
 
@@ -42,7 +43,7 @@ export default function ProofsPage() {
           Download any bundle with the button on its page (or append <span className="mono">?bundle=1</span> to the API URL), then run the verifier against a node you trust. It re-fetches every referenced block, transaction and receipt
           over JSON-RPC, checks the hashes, re-derives the PQ commitment, and reports whether the claim holds for that subject.
         </p>
-        <pre className="ex-pre">pnpm --filter @minerva/proof-verifier verify ./bundle.json --rpc https://testnet.minervachain.org/rpc</pre>
+        <pre className="ex-pre">pnpm --filter @minerva/proof-verifier verify ./bundle.json --rpc {RPC_URL}</pre>
       </Panel>
     </>
   );

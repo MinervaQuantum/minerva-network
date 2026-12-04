@@ -15,6 +15,11 @@ export {
   MINERVA_TESTNET_SECONDARY_FAUCET_URL,
   MINERVA_TESTNET_SECONDARY_RPC_URL,
   MINERVA_TESTNET_PQ_RELAYER_URL,
+  MINERVA_MAINNET_RPC_URL,
+  MINERVA_MAINNET_PQ_RELAYER_URL,
+  MINERVA_MAINNET_EXPLORER_URL,
+  MINERVA_MAINNET_INDEXER_URL,
+  MINERVA_MAINNET_GENESIS_HASH,
   defaultMinervaExecutionRpcUrl,
   defaultMinervaRpcUrl,
   getConfiguredMinervaNetwork,
@@ -66,6 +71,7 @@ import {
   defaultMinervaRpcUrl,
   minervaDevnet,
   minervaMainnet,
+  minervaNetworks,
   minervaTestnet,
   type Hex,
   type MinervaNetworkConfig,
@@ -250,7 +256,7 @@ function callRequestToRpc(request: MinervaCallRequest): Record<string, unknown> 
 export function createMinervaClient(options: MinervaClientOptions = {}): MinervaClient {
   const network =
     options.network ??
-    (options.networkName === "devnet" ? minervaDevnet : options.networkName === "mainnet" ? minervaMainnet : minervaTestnet);
+    (options.networkName ? (minervaNetworks[options.networkName] ?? minervaTestnet) : minervaTestnet);
   const rpcUrl = options.rpcUrl ?? defaultMinervaRpcUrl(network);
   const fetchImpl = options.fetch ?? fetch;
   let requestId = 1;

@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { PageHeader } from "@/components/ui/PageHeader";
-import { PROTOCOL, TESTNET, WALLET } from "@/lib/site";
+import { MAINNET, PROTOCOL, TESTNET, WALLET } from "@/lib/site";
 import { FlyerStrip } from "@/components/brand/FlyerStrip";
 
 export const metadata: Metadata = {
@@ -68,7 +68,7 @@ export default function BuildPage() {
           </ul>
         </div>
         <div className="lg:col-span-8">
-          <pre className="panel mono overflow-x-auto p-5 text-[12.5px] leading-relaxed">{SAMPLE}</pre>
+          <pre className="panel mono overflow-x-auto p-5 text-[13px] leading-relaxed">{SAMPLE}</pre>
         </div>
       </section>
 
@@ -105,6 +105,12 @@ export default function BuildPage() {
               <dd>{c.address}</dd>
             </div>
           ))}
+          <div className="kv">
+            <dt>Mainnet RPC</dt>
+            <dd>
+              {MAINNET.rpc} · chain {MAINNET.chainId}
+            </dd>
+          </div>
           <div className="kv">
             <dt>Testnet RPC</dt>
             <dd>

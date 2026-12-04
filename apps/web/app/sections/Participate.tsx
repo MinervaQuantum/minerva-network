@@ -1,16 +1,16 @@
 import Link from "next/link";
 import { Art, BrandIcon, type BackgroundName } from "@/components/brand/Art";
-import { TESTNET, WALLET } from "@/lib/site";
+import { MAINNET, WALLET } from "@/lib/site";
 
 const PATHS: { title: string; art: BackgroundName; icon: number; body: string; links: { href: string; label: string; external?: boolean }[] }[] = [
   {
     title: "Run a node",
     art: "quantum-runtime",
     icon: 5,
-    body: "Build minerva-geth or the Docker image, initialise from the published genesis, connect to the bootnode, verify the genesis hash with minerva doctor.",
+    body: "Build minerva-geth or the Docker image, initialise from the published genesis, connect to the bootnodes, verify the genesis hash with minerva doctor.",
     links: [
       { href: "/network/#run", label: "Node setup" },
-      { href: "/docs/testnet-config/", label: "Genesis, bootnode, endpoints" },
+      { href: "/docs/mainnet-config/", label: "Genesis, bootnodes, endpoints" },
       { href: "/docs/release-process/", label: "Release verification" },
     ],
   },
@@ -22,7 +22,7 @@ const PATHS: { title: string; art: BackgroundName; icon: number; body: string; l
     links: [
       { href: "/network/#mine", label: "Mining setup" },
       { href: "/docs/supply-statement/", label: "Issuance and fee split" },
-      { href: TESTNET.genesisFile, label: "genesis.json", external: true },
+      { href: MAINNET.genesisFile, label: "genesis.json", external: true },
     ],
   },
   {

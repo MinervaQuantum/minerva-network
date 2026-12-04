@@ -1,0 +1,29 @@
+{
+  "network": "minerva-mainnet",
+  "chainId": 77139,
+  "genesisHash": "0xc6c1ed201cf79b13116217843a4711628f02d58bedfa4100a7fb3b4385f7dd07",
+  "generatedAt": "2026-12-04T02:53:53.492Z",
+  "minBootnodes": 2,
+  "bootnodes": [
+    "enode://d2c423002b5fe7564791948210966b521434010ccf7041d31df0205ffe4a31223895974f1778ede6e742bea0ab4cb7f25f8833e2c7da5bde0d35d2ee0240aa17@40.160.80.95:30303",
+    "enode://78cf6e41f4c046cdbfce7b339f1ed4cbb54ff30660323e323fa12f9717bcd865aa4c5619aea0368e904e7b83e858c71f491eb6e1b0a3282a80d4ae0fb9ff0bd0@148.113.222.230:30303"
+  ],
+  "nodes": [
+    {
+      "index": 1,
+      "host": "40.160.80.95",
+      "tcp": 30303,
+      "udp": 30303,
+      "keyFile": "keys/bootnode-1.key",
+      "enode": "enode://d2c423002b5fe7564791948210966b521434010ccf7041d31df0205ffe4a31223895974f1778ede6e742bea0ab4cb7f25f8833e2c7da5bde0d35d2ee0240aa17@40.160.80.95:30303"
+    },
+    {
+      "index": 2,
+      "host": "148.113.222.230",
+      "tcp": 30303,
+      "udp": 30303,
+      "keyFile": "keys/bootnode-2.key",
+      "enode": "enode://78cf6e41f4c046cdbfce7b339f1ed4cbb54ff30660323e323fa12f9717bcd865aa4c5619aea0368e904e7b83e858c71f491eb6e1b0a3282a80d4ae0fb9ff0bd0@148.113.222.230:30303"
+    }
+  ]
+}

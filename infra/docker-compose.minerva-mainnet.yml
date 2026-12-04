@@ -1,0 +1,117 @@
+# Minerva mainnet (chain 77139) host stack: mining node, archive node, indexer, explorer, PQ relayer.
+# No faucet. Run from /opt/minerva/infra with the launch env file:
+#   docker compose -f docker-compose.minerva-mainnet.yml --env-file <launch dir>/.env.minerva-mainnet.local up -d
+name: minerva-mainnet
+
+# Build the services image with the mainnet explorer URLs (they are baked in at build time):
+#   docker build -f infra/Dockerfile.services \
+#     --build-arg EXPLORER_SITE_URL=https://mainnet.minervachain.org/explorer \
+#     --build-arg EXPLORER_INDEXER_URL=https://mainnet.minervachain.org/api/indexer \
+#     --build-arg EXPLORER_RPC_URL=https://mainnet.minervachain.org/rpc \
+#     --build-arg EXPLORER_BRIDGE_URL=https://mainnet.minervachain.org/bridge \
+#     --build-arg EXPLORER_BLOCKSCOUT_URL=https://blockscout-mainnet.minervachain.org \
+#     -t minerva/network-services:local .
+#
+# Usage (from network/):
+#   MINERVA_NETWORK=minerva-mainnet pnpm testnet:minerva:material          # keys, bootnodes.json, .env.minerva-mainnet.local
+#   MINERVA_NETWORK=minerva-mainnet pnpm testnet:minerva:preflight          # validates the material and the genesis hash
+#   docker compose -f infra/docker-compose.minerva-mainnet.yml \
+#     --env-file artifacts/mainnet/minerva-launch/<stamp>/.env.minerva-mainnet.local up -d --build
+services:
+  minerva-node:
+    build:
+      context: ..
+      dockerfile: infra/Dockerfile.node
+    image: ${MINERVA_COREGETH_IMAGE:-minerva/minerva-geth:local}
+    restart: unless-stopped
+    environment:
+      MINERVA_NETWORK: ${MINERVA_NETWORK:-minerva-mainnet}
+      MINERVA_NETWORK_ID: ${MINERVA_NETWORK_ID:-77139}
+      MINERVA_GENESIS_HASH: ${MINERVA_GENESIS_HASH:-}
+      MINERVA_BOOTNODES: ${MINERVA_BOOTNODES:-}
+      MINERVA_P2P_NAT: ${MINERVA_P2P_NAT:-}
+      MINERVA_P2P_TCP_PORT: ${MINERVA_P2P_TCP_PORT:-30303}
+      MINERVA_DISCOVERY: ${MINERVA_DISCOVERY:-1}
+      MINERVA_HTTP_API: ${MINERVA_HTTP_API:-eth,net,web3,minerva,txpool}
+      MINERVA_MINER_ETHERBASE: ${MINERVA_MINER_ETHERBASE:-}
+      MINERVA_MINER_THREADS: ${MINERVA_MINER_THREADS:-1}
+      MINERVA_NODEKEY_CONTAINER_FILE: /nodekey
+    volumes:
+      - ${MINERVA_GENESIS_HOST_FILE:-../clients/minerva-node/config/minerva-mainnet/genesis.json}:/genesis.json:ro
+      - ${MINERVA_NODEKEY_HOST_FILE:-./nodekey.missing}:/nodekey:ro
+      - minerva-mainnet-data:/data
+    ports:
+      - "${MINERVA_P2P_TCP_PORT:-30303}:30303/tcp"
+      - "${MINERVA_P2P_UDP_PORT:-30303}:30303/udp"
+      - "127.0.0.1:${MINERVA_NODE_RPC_PORT:-8545}:8545"
+
+  pq-relayer-api:
+    image: ${MINERVA_SERVICES_IMAGE:-minerva/network-services:local}
+    restart: unless-stopped
+    depends_on: [minerva-node]
+    command: ["node", "services/pq-relayer-api/dist/index.js"]
+    environment:
+      MINERVA_NETWORK: ${MINERVA_NETWORK:-minerva-mainnet}
+      MINERVA_RPC_URL: http://minerva-node:8545
+      MINERVA_PQ_RELAYER_PORT: "18548"
+    ports:
+      - "127.0.0.1:18548:18548"
+
+  # Non-mining archive node for Blockscout (infra/blockscout): keeps every historical state and
+  # exposes the debug namespace, which the pruned public node does not. Peers with the public node
+  # through the published p2p port; RPC is local only.
+  minerva-archive-node:
+    image: ${MINERVA_COREGETH_IMAGE:-minerva/minerva-geth:local}
+    restart: unless-stopped
+    depends_on: [minerva-node]
+    environment:
+      MINERVA_NETWORK: ${MINERVA_NETWORK:-minerva-mainnet}
+      MINERVA_NETWORK_ID: ${MINERVA_NETWORK_ID:-77139}
+      MINERVA_GENESIS_HASH: ${MINERVA_GENESIS_HASH:-}
+      MINERVA_BOOTNODES: ${MINERVA_ARCHIVE_BOOTNODES:-${MINERVA_BOOTNODES:-}}
+      MINERVA_P2P_TCP_PORT: "30304"
+      MINERVA_GCMODE: archive
+      MINERVA_HTTP_API: eth,net,web3,minerva,txpool,debug
+      MINERVA_MAX_PEERS: "8"
+    volumes:
+      - ${MINERVA_GENESIS_HOST_FILE:-../clients/minerva-node/config/minerva-mainnet/genesis.json}:/genesis.json:ro
+      - minerva-mainnet-archive-data:/data
+    ports:
+      - "127.0.0.1:${MINERVA_ARCHIVE_RPC_PORT:-8547}:8545"
+
+  indexer:
+    image: ${MINERVA_SERVICES_IMAGE:-minerva/network-services:local}
+    restart: unless-stopped
+    depends_on: [minerva-node]
+    command: ["node", "--no-warnings=ExperimentalWarning", "services/indexer/dist/index.js"]
+    environment:
+      MINERVA_NETWORK: ${MINERVA_NETWORK:-minerva-mainnet}
+      MINERVA_RPC_URL: http://minerva-node:8545
+      MINERVA_INDEXER_PORT: "18549"
+      MINERVA_INDEXER_DATA_DIR: /data/indexer
+      MINERVA_INDEXER_BATCH_BLOCKS: "200"
+      MINERVA_INDEXER_PUBLIC_URL: https://mainnet.minervachain.org/api/indexer
+      MINERVA_EXPLORER_PUBLIC_URL: https://mainnet.minervachain.org/explorer
+    volumes:
+      - minerva-mainnet-indexer:/data/indexer
+    ports:
+      - "127.0.0.1:18549:18549"
+
+  explorer:
+    image: ${MINERVA_SERVICES_IMAGE:-minerva/network-services:local}
+    restart: unless-stopped
+    depends_on: [indexer]
+    working_dir: /repo/apps/explorer
+    command: ["node", "node_modules/next/dist/bin/next", "start", "--port", "3050"]
+    environment:
+      NODE_ENV: production
+      NEXT_TELEMETRY_DISABLED: "1"
+      # Must match the EXPLORER_BASE_PATH the image was built with (next start re-reads the config).
+      NEXT_PUBLIC_BASE_PATH: /explorer
+    ports:
+      - "127.0.0.1:18550:3050"
+
+volumes:
+  minerva-mainnet-data: {}
+  minerva-mainnet-archive-data: {}
+  minerva-mainnet-indexer:

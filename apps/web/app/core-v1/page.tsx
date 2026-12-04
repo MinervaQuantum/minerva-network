@@ -78,7 +78,7 @@ export default function CoreV1Page() {
                     <dd>
                       <ul className="mt-2 flex flex-col gap-2">
                         {area.evidence.map((item) => (
-                          <li key={item} className="mono text-[12.5px] leading-relaxed text-ink">
+                          <li key={item} className="mono text-[13px] leading-relaxed text-ink">
                             {item}
                           </li>
                         ))}
@@ -90,7 +90,7 @@ export default function CoreV1Page() {
                     <dd>
                       <ul className="mt-2 flex flex-col gap-2">
                         {area.reproduce.map((item) => (
-                          <li key={item} className="mono text-[12.5px] leading-relaxed text-ink-2">
+                          <li key={item} className="mono text-[13px] leading-relaxed text-ink-2">
                             {item}
                           </li>
                         ))}
@@ -131,7 +131,7 @@ export default function CoreV1Page() {
         </div>
         <div className="lg:col-span-7">
           <h2 className="eyebrow">Reproduce the full run</h2>
-          <pre className="panel mono mt-6 overflow-x-auto p-5 text-[12.5px] leading-relaxed">{REPRO.join("\n")}</pre>
+          <pre className="panel mono mt-6 overflow-x-auto p-5 text-[13px] leading-relaxed">{REPRO.join("\n")}</pre>
           <p className="mt-4 text-[13px] text-ink-2">
             Go builds need the pinned toolchain ({BUILD.goToolchain}) and a C compiler for the vendored
             bindings. The wallet acceptance flows run from the wallet workspace against a devnet or the
@@ -150,6 +150,10 @@ export default function CoreV1Page() {
             ,{" "}
             <Link href="/security/" className="link">
               security overview
+            </Link>
+            ,{" "}
+            <Link href="/roadmap/" className="link">
+              roadmap
             </Link>
             .
           </p>

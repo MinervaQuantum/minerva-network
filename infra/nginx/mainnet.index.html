@@ -1,0 +1,21 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Minerva mainnet</title>
+<link rel="icon" href="/favicon.png"><link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<style>:root{color-scheme:dark}body{background:#06071a;color:#e1e5fb;font:16px/1.5 system-ui,sans-serif;max-width:52rem;margin:3rem auto;padding:0 1rem}a{color:#e1e5fb}code{font-family:ui-monospace,monospace;word-break:break-all;color:#c3c9ef}table{border-collapse:collapse}td{padding:.35rem .75rem .35rem 0;vertical-align:top;border-top:1px solid rgba(225,229,251,.10)}h1{font-weight:500;letter-spacing:.04em}.logo{width:min(100%,520px);height:auto;display:block;margin-bottom:1.5rem}.muted{color:#8f95c4}.notice{border:1px solid rgba(255,196,0,.45);background:rgba(255,196,0,.08);padding:.75rem 1rem;border-radius:.5rem;margin:1rem 0}</style></head>
+<body>
+<img class="logo" src="/logo-horizontal.png" alt="Minerva: post-quantum, proof-of-work">
+<h1>Minerva mainnet</h1>
+<p class="notice"><strong>Launched 2026-12-04.</strong> The genesis hash below is final. Announcement and TLS endpoints follow at <a href="https://minervachain.org">minervachain.org</a>.</p>
+<p>Post-quantum accounts (ML-DSA-65) on a mineable Proof-of-Work chain. Native transactions are type <code>0x4D</code>; legacy ECDSA transactions are rejected by consensus. MRV is the native coin; the ERC-20 MRV on Robinhood Chain (<code>0xBCc08d83dEFafd003ec20dBAB1De2bf9E9E5E880</code>) crosses over through the bridge one for one.</p>
+<table>
+<tr><td>Chain id</td><td><code>77139</code></td></tr>
+<tr><td>JSON-RPC</td><td><code>https://mainnet.minervachain.org/rpc</code> (POST)</td></tr>
+<tr><td>PQ relayer</td><td><code>POST /pq-dev/send-raw</code> with <code>{"rawTransaction":"0x4d..."}</code></td></tr>
+<tr><td>Genesis</td><td><a href="/genesis.json">genesis.json</a>, hash <code>0xc6c1ed201cf79b13116217843a4711628f02d58bedfa4100a7fb3b4385f7dd07</code></td></tr>
+<tr><td>Bootnodes</td><td><code>enode://d2c423002b5fe7564791948210966b521434010ccf7041d31df0205ffe4a31223895974f1778ede6e742bea0ab4cb7f25f8833e2c7da5bde0d35d2ee0240aa17@40.160.80.95:30303</code><br><code>enode://78cf6e41f4c046cdbfce7b339f1ed4cbb54ff30660323e323fa12f9717bcd865aa4c5619aea0368e904e7b83e858c71f491eb6e1b0a3282a80d4ae0fb9ff0bd0@148.113.222.230:30303</code> (<a href="/bootnodes.json">manifest</a>)</td></tr>
+<tr><td>Supply</td><td>1,016,141,665 MRV: 994,141,665 bridge reserve (vault <code>0x…0303</code>), 21,000,000 mined, 1,000,000 migration reserve (<code>0x…0205</code>). <a href="https://minervachain.org/token/">Details</a></td></tr>
+<tr><td>Wallets</td><td><a href="https://minervachain.org/wallet/">minervachain.org/wallet</a></td></tr>
+<tr><td>Node</td><td><code>minerva-geth --networkid 77139 --bootnodes "&lt;enode1&gt;,&lt;enode2&gt;"</code> after <code>init genesis.json</code>; check with <code>minerva-geth doctor --network minerva-mainnet --genesis genesis.json</code></td></tr>
+</table>
+<p>Minerva precompiles: ML-DSA-65 verify <code>0x…4D00</code>, transaction context <code>0x…4D01</code>. System contracts <code>0x…0201</code>–<code>0x…0205</code>; bridge contracts <code>0x…0301</code>–<code>0x…0303</code>.</p>
+</body></html>

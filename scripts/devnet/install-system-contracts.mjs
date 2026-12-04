@@ -234,7 +234,16 @@ function updateGenesis(network, genesisPath, systemBytecodes, devnetAccountAddre
   // MinervaMigrationReserve: slot 0 is the controller (the devnet PQ account on
   // devnet; unset on testnet, which freezes the reserve; the treasury PQ account
   // on mainnet once it exists).
-  const reserveController = devnetNetworks.has(network) ? devnetAccountAddress : undefined;
+  // Mainnet: MINERVA_MIGRATION_RESERVE_CONTROLLER names the PQ account that publishes the claim root.
+  const mainnetController = process.env.MINERVA_MIGRATION_RESERVE_CONTROLLER;
+  if (mainnetController !== undefined && !/^0x[0-9a-fA-F]{40}$/.test(mainnetController)) {
+    throw new Error("MINERVA_MIGRATION_RESERVE_CONTROLLER must be a 0x address");
+  }
+  const reserveController = devnetNetworks.has(network)
+    ? devnetAccountAddress
+    : network === "minerva-mainnet" && mainnetController
+      ? getAddress(mainnetController)
+      : undefined;
   genesis.alloc[systemContracts.migrationReserve.slice(2).toLowerCase()] = {
     balance: migrationReserveBalance[network] ?? "0x0",
     code: systemBytecodes.migrationReserve,

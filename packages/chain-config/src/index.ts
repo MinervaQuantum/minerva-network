@@ -71,6 +71,13 @@ export const MINERVA_TESTNET_SECONDARY_RPC_URL = MINERVA_TESTNET_RPC_URL;
 export const MINERVA_TESTNET_SECONDARY_EXPLORER_URL = MINERVA_TESTNET_EXPLORER_URL;
 export const MINERVA_TESTNET_SECONDARY_FAUCET_URL = MINERVA_TESTNET_FAUCET_URL;
 
+/** Minerva mainnet (77139) public endpoints, live since 2026-12-04: one host per path, no faucet. */
+export const MINERVA_MAINNET_RPC_URL = "https://mainnet.minervachain.org/rpc" as const;
+export const MINERVA_MAINNET_PQ_RELAYER_URL = "https://mainnet.minervachain.org" as const;
+export const MINERVA_MAINNET_EXPLORER_URL = "https://mainnet.minervachain.org/explorer" as const;
+export const MINERVA_MAINNET_INDEXER_URL = "https://mainnet.minervachain.org/api/indexer" as const;
+export const MINERVA_MAINNET_GENESIS_HASH = "0xc6c1ed201cf79b13116217843a4711628f02d58bedfa4100a7fb3b4385f7dd07" as const;
+
 export const minervaSystemContracts = {
   mldsa65Precompile: MINERVA_MLDSA65_PRECOMPILE,
   txContextPrecompile: MINERVA_TX_CONTEXT_PRECOMPILE,
@@ -220,8 +227,8 @@ export const minervaMainnet: MinervaNetworkConfig = {
   shortName: "minerva",
   chainId: 77139,
   networkId: 77139,
-  rpcUrls: [],
-  blockExplorerUrls: [],
+  rpcUrls: [MINERVA_MAINNET_RPC_URL],
+  blockExplorerUrls: [MINERVA_MAINNET_EXPLORER_URL],
   faucetUrls: [],
 };
 

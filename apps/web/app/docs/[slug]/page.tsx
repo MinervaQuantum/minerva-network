@@ -29,7 +29,7 @@ export default async function DocPage({ params }: { params: Promise<{ slug: stri
         · {entry.group}
       </p>
       <h1 className="mt-5 max-w-[22ch] text-[clamp(32px,4.5vw,56px)]">{doc.title}</h1>
-      <p className="mono mt-4 text-[12px] text-ink-2">
+      <p className="mono mt-4 text-[13px] text-ink-2">
         {entry.file} · commit {BUILD.commit} · {BUILD.date}
       </p>
       <div className="doc mt-12 max-w-[78ch]" dangerouslySetInnerHTML={{ __html: doc.html }} />

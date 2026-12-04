@@ -68,7 +68,7 @@ function Panel({ state }: { state?: "authorize" | "rotate" | "recover" | "final"
           <dd>Minerva Testnet · 77138</dd>
         </div>
       </dl>
-      <ul className="mono mt-6 flex flex-col gap-2 text-[12px]">
+      <ul className="mono mt-6 flex flex-col gap-2 text-[13px]">
         {s === "authorize" ? <li className="text-ok">Transaction #8: signature verified against policy v0</li> : null}
         {s === "rotate" ? (
           <>
@@ -98,7 +98,7 @@ function Conclusion() {
         Rotation changes which key may authorize the account. Funds, contract state and the
         address itself are unaffected.
       </p>
-      <p className="mono mt-6 max-w-[60ch] text-[12px] text-ink-2">
+      <p className="mono mt-6 max-w-[60ch] text-[13px] text-ink-2">
         Sample data. The rule shown, a rotated-out key rejected once the new policy version is in
         force, is implemented in the node and verified on the devnet;{" "}
         <Link href="/core-v1/" className="link">
@@ -157,21 +157,21 @@ function PinnedSequence() {
         .to(q("[data-nonce='0']"), { autoAlpha: 0, duration: 0.2 }, 1.0)
         .to(q("[data-nonce='1']"), { autoAlpha: 1, duration: 0.2 }, 1.1)
         // 02 Rotate
-        .to(stage(0), { autoAlpha: 0, y: -24 }, 2.4)
-        .to(q("[data-ev='tx']"), { autoAlpha: 0 }, 2.4)
-        .to(stage(1), { autoAlpha: 1, y: 0 }, 2.7)
+        .to(stage(0), { autoAlpha: 0, y: -24, duration: 0.35 }, 2.4)
+        .to(q("[data-ev='tx']"), { autoAlpha: 0, duration: 0.35 }, 2.4)
+        .to(stage(1), { autoAlpha: 1, y: 0 }, 2.85)
         .to(q("[data-ev='rot-pending']"), { autoAlpha: 1, x: 0 }, 3.3)
-        .to(q("[data-key='b-pending']"), { autoAlpha: 1 }, 3.3)
+        .to(q("[data-key='a']"), { autoAlpha: 0, duration: 0.2 }, 3.2)
+        .to(q("[data-key='b-pending']"), { autoAlpha: 1 }, 3.4)
         .to(q("[data-ev='rot-pending']"), { autoAlpha: 0 }, 4.3)
         .to(q("[data-key='b-pending']"), { autoAlpha: 0, duration: 0.2 }, 4.3)
-        .to(q("[data-key='a']"), { autoAlpha: 0, duration: 0.2 }, 4.3)
         .to(q("[data-key='b']"), { autoAlpha: 1, duration: 0.3 }, 4.5)
         .to(q("[data-ev='rot-effective']"), { autoAlpha: 1, x: 0 }, 4.5)
         .to(q("[data-ev='old-invalid']"), { autoAlpha: 1, x: 0 }, 5.3)
         // 03 Recover
-        .to(stage(1), { autoAlpha: 0, y: -24 }, 6.3)
-        .to(q("[data-ev='rot-effective'], [data-ev='old-invalid']"), { autoAlpha: 0 }, 6.3)
-        .to(stage(2), { autoAlpha: 1, y: 0 }, 6.6)
+        .to(stage(1), { autoAlpha: 0, y: -24, duration: 0.35 }, 6.3)
+        .to(q("[data-ev='rot-effective'], [data-ev='old-invalid']"), { autoAlpha: 0, duration: 0.35 }, 6.3)
+        .to(stage(2), { autoAlpha: 1, y: 0 }, 6.75)
         .to(q("[data-ev='recovery']"), { autoAlpha: 1, x: 0 }, 7.2)
         .to(q("[data-key='b']"), { autoAlpha: 0, duration: 0.2 }, 7.2)
         .to(q("[data-key='c']"), { autoAlpha: 1, duration: 0.3 }, 7.4)
@@ -179,8 +179,8 @@ function PinnedSequence() {
         .to(q("[data-nonce='2']"), { autoAlpha: 1, duration: 0.2 }, 7.5)
         .to(q("[data-ev='b-out']"), { autoAlpha: 1, x: 0 }, 7.9)
         // Conclusion
-        .to(stage(2), { autoAlpha: 0, y: -24 }, 8.8)
-        .to(q("[data-final]"), { autoAlpha: 1, y: 0 }, 9.1)
+        .to(stage(2), { autoAlpha: 0, y: -24, duration: 0.35 }, 8.8)
+        .to(q("[data-final]"), { autoAlpha: 1, y: 0 }, 9.25)
         .to({}, { duration: 1.2 }, 9.7);
     }, root);
     ScrollTrigger.refresh();
@@ -252,7 +252,7 @@ function PinnedSequence() {
                 <dd>Minerva Testnet · 77138</dd>
               </div>
             </dl>
-            <ul className="mono relative mt-6 h-16 text-[12px]">
+            <ul className="mono relative mt-6 h-16 text-[13px]">
               <li data-ev="tx" className="absolute left-0 top-0 text-ok" style={{ ...hidden, transform: "translateX(-16px)" }}>
                 Transaction #8 → signature verified against policy v0
               </li>

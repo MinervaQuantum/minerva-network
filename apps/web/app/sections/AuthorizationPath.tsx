@@ -83,7 +83,7 @@ export function AuthorizationPath({ standalone = false }: { standalone?: boolean
                 <BrandIcon n={ICONS[i]} size={56} />
               </span>
               <div className="flex items-center gap-3">
-                <span className="path-num mono flex h-8 w-8 items-center justify-center border border-pale-ink-2 text-[12px] transition-colors">
+                <span className="path-num mono flex h-8 w-8 items-center justify-center border border-pale-ink-2 text-[13px] transition-colors">
                   {i + 1}
                 </span>
                 {i < STAGES.length - 1 ? <span className="hidden h-px flex-1 bg-pale-line md:block" aria-hidden="true" /> : null}

@@ -16,25 +16,20 @@ export function TokenSection() {
               </p>
             </div>
             <h2 id="token-heading" className="mt-4 max-w-[20ch] text-[clamp(28px,3.4vw,44px)]">
-              Contract address and chart
+              Contract address
             </h2>
             <p className="mt-5 max-w-[60ch] text-[15px] text-ink-2">
-              The MRV token on {TOKEN.chain} (chain id {TOKEN.chainId}). Check the address below against the
+              The MRV token on {TOKEN.chain} (chain id {TOKEN.chainId}). Check the address against the
               explorer before interacting with any contract that claims to be MRV. Only this address is
               Minerva&apos;s.
             </p>
-            <div className="mt-8">
-              <CopyAddress value={TOKEN.address} label={`${TOKEN.symbol} contract · ${TOKEN.chain}`} />
-            </div>
-            <ul className="mt-6 flex flex-col gap-2">
-              <li>
-                <Link href="/token/" className="link arrow text-[15px]">
-                  Token page: supply, backing, status
-                </Link>
-              </li>
+          </div>
+          <div className="lg:col-span-7">
+            <CopyAddress value={TOKEN.address} label={`${TOKEN.symbol} contract · ${TOKEN.chain}`} />
+            <ul className="mt-5 flex flex-wrap gap-x-8 gap-y-2">
               <li>
                 <a href={TOKEN.chart} className="link arrow text-[15px]" rel="noreferrer noopener">
-                  Live chart on Dexscreener
+                  Chart on Binance Web3
                 </a>
               </li>
               <li>
@@ -42,22 +37,14 @@ export function TokenSection() {
                   Token on the {TOKEN.chain} explorer
                 </a>
               </li>
+              <li>
+                <Link href="/token/" className="link arrow text-[15px]">
+                  Supply, backing, status
+                </Link>
+              </li>
             </ul>
-          </div>
-          <div className="lg:col-span-7">
-            <div className="overflow-hidden rounded-sm border border-line bg-navy">
-              <iframe
-                src={TOKEN.chartEmbed}
-                title={`${TOKEN.symbol} price chart on Dexscreener`}
-                className="block h-[460px] w-full sm:h-[560px]"
-                loading="lazy"
-                allow="clipboard-write"
-                referrerPolicy="no-referrer-when-downgrade"
-              />
-            </div>
-            <p className="mono mt-3 text-[12px] text-ink-2">
-              Chart embedded from Dexscreener. Prices come from on-chain trades on {TOKEN.chain}; Minerva does not
-              operate the market.
+            <p className="mono mt-4 text-[13px] text-ink-2">
+              Prices come from on-chain trades on {TOKEN.chain}; Minerva does not operate the market.
             </p>
           </div>
         </div>

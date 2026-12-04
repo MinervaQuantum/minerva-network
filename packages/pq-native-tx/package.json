@@ -1,6 +1,6 @@
 {
   "name": "@minervaquantum/pq-native-tx",
-  "version": "0.1.1",
+  "version": "0.1.2",
   "private": false,
   "description": "Minerva PQ-native transaction helpers for ML-DSA key material, signing, encoding, and RPC submission.",
   "license": "MIT",

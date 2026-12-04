@@ -62,11 +62,10 @@ assert.equal(minervaTestnet.faucetUrls[0], MINERVA_TESTNET_FAUCET_URL);
 assert.equal(defaultMinervaRpcUrl(minervaTestnet), "https://testnet.minervachain.org/rpc");
 assert.equal(defaultMinervaExecutionRpcUrl(minervaTestnet), "https://testnet.minervachain.org/rpc");
 assert.equal(walletAddEthereumChainParams(minervaTestnet).rpcUrls[0], "https://testnet.minervachain.org/rpc");
-assert.throws(() => defaultMinervaRpcUrl(minervaMainnet), /no default Minerva RPC URL configured/);
-assert.throws(
-  () => defaultMinervaExecutionRpcUrl(minervaMainnet),
-  /no default Minerva execution RPC URL configured/,
-);
+assert.equal(defaultMinervaRpcUrl(minervaMainnet), "https://mainnet.minervachain.org/rpc");
+assert.equal(defaultMinervaExecutionRpcUrl(minervaMainnet), "https://mainnet.minervachain.org/rpc");
+assert.equal(walletAddEthereumChainParams(minervaMainnet).chainId, "0x12d53");
+assert.equal(minervaMainnet.faucetUrls.length, 0);
 assert.equal(walletAddEthereumChainParams(minervaDevnet).chainId, "0x12d51");
 assert.equal(walletAddEthereumChainParams(minervaTestnet).chainId, "0x12d52");
 assert.equal(isKnownDevnetCompatibilityKey(MINERVA_DEVNET_COMPAT_PRIVATE_KEY), true);

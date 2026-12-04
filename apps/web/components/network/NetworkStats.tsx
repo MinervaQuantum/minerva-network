@@ -1,7 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
-import { TESTNET } from "@/lib/site";
+import { MAINNET } from "@/lib/site";
 
 interface Stats {
   height: number;
@@ -19,7 +19,7 @@ type State =
 const SAMPLE = 30;
 
 async function rpc<T>(method: string, params: unknown[], signal: AbortSignal): Promise<T> {
-  const response = await fetch(TESTNET.rpc, {
+  const response = await fetch(MAINNET.rpc, {
     method: "POST",
     headers: { "content-type": "application/json" },
     body: JSON.stringify({ jsonrpc: "2.0", id: 1, method, params }),
@@ -78,7 +78,7 @@ export function NetworkStats({ compact = false }: { compact?: boolean }) {
 
   if (compact) {
     return (
-      <span className="mono text-[12px] text-ink-2">
+      <span className="mono text-[13px] text-ink-2">
         {state.kind === "ok"
           ? `block ${state.stats.height.toLocaleString("en-US")} · as of ${utc(state.stats.fetchedAt)}`
           : state.kind === "loading"
@@ -93,8 +93,8 @@ export function NetworkStats({ compact = false }: { compact?: boolean }) {
   return (
     <div className="panel p-6">
       <div className="flex flex-wrap items-baseline justify-between gap-3">
-        <h3 className="eyebrow">Testnet {TESTNET.chainId} · live reads</h3>
-        <span className="mono text-[12px] text-ink-2">
+        <h3 className="eyebrow">Mainnet {MAINNET.chainId} · live reads</h3>
+        <span className="mono text-[13px] text-ink-2">
           {state.kind === "ok"
             ? `as of ${utc(state.stats.fetchedAt)}`
             : state.kind === "loading"
@@ -111,13 +111,13 @@ export function NetworkStats({ compact = false }: { compact?: boolean }) {
         />
         <Stat
           label="Reporting nodes"
-          value={stats ? String(TESTNET.operatorNodes + stats.peers) : "—"}
-          note={stats ? `${TESTNET.operatorNodes} operator node + ${stats.peers} connected peer${stats.peers === 1 ? "" : "s"}` : undefined}
+          value={stats ? String(MAINNET.operatorNodes + stats.peers) : "—"}
+          note={stats ? `${MAINNET.operatorNodes} operator nodes + ${stats.peers} connected peer${stats.peers === 1 ? "" : "s"}` : undefined}
         />
         <Stat label="Source" value="testnet RPC" note="eth_blockNumber, eth_getBlockByNumber, net_peerCount; refreshed every 30 s" />
       </dl>
       {state.kind === "error" ? (
-        <p className="mono mt-5 text-[12px] text-warn">
+        <p className="mono mt-5 text-[13px] text-warn">
           Last request failed: {state.message}. Figures above are not current.
         </p>
       ) : null}
@@ -130,7 +130,7 @@ function Stat({ label, value, note }: { label: string; value: string; note?: str
     <div>
       <dt className="eyebrow">{label}</dt>
       <dd className="mt-2 font-display text-3xl">{value}</dd>
-      {note ? <dd className="mt-1 text-[12px] text-ink-2">{note}</dd> : null}
+      {note ? <dd className="mt-1 text-[13px] text-ink-2">{note}</dd> : null}
     </div>
   );
 }

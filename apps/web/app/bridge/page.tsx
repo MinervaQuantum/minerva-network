@@ -3,7 +3,31 @@ import Link from "next/link";
 import { PageHeader } from "@/components/ui/PageHeader";
 import { StatusChip } from "@/components/ui/StatusChip";
 import { FlyerStrip } from "@/components/brand/FlyerStrip";
-import { TOKEN } from "@/lib/site";
+import { MAINNET, TOKEN } from "@/lib/site";
+
+const MINERVA_MAINNET = {
+  chain: `Minerva (chain ${MAINNET.chainId})`,
+  deployedOn: "4 December 2026 (genesis)",
+  contracts: [
+    ["Native bridge vault (genesis, holds the bridge reserve)", "0x0000000000000000000000000000000000000303"],
+    ["Message registry (genesis)", "0x0000000000000000000000000000000000000301"],
+    ["Guardian verifier (ML-DSA-65, 2 of 3, genesis)", "0x0000000000000000000000000000000000000302"],
+  ],
+} as const;
+
+const ROBINHOOD_MAINNET = {
+  chain: "Robinhood Chain (chain 4663)",
+  deployedOn: "4 December 2026",
+  contracts: [
+    ["MRV token", TOKEN.address],
+    ["Deposit adapter", "0xB0E7dF10A93F4cbb49AF21CD433cFF661A19cD9e"],
+    ["Liquidity vault", "0xA69b9c5c46431C746a0761c8D1F48452c39D999a"],
+    ["Message registry", "0xd61cefD46eA650325Cf998387E8d7e9019d66106"],
+    ["Guardian manager", "0xC318F1C206985393B8C348A67669d5c31c105ea0"],
+    ["Fee collector", "0x17B1DE604709d4757fe4Bc66b01cC5293A6A731f"],
+    ["Reward distributor", "0xCb5FBF52477dB34cF4744421717d7ea42B3f78eB"],
+  ],
+} as const;
 
 const MINERVA_TESTNET = {
   chain: "Minerva testnet (chain 77138)",
@@ -32,16 +56,16 @@ const ROBINHOOD_TESTNET = {
 export const metadata: Metadata = {
   title: "Bridge status and risk",
   description:
-    "The Minerva bridge moves MRV between Robinhood Chain and the Minerva chain without minting. It runs on both testnets with test tokens; the real-value launch is a separate security gate.",
+    "The Minerva bridge moves MRV between Robinhood Chain and the Minerva chain without minting. Live on mainnet since 4 December 2026 in both directions, Minerva to Robinhood Chain within the inventory the Robinhood Chain vault holds; the testnet pairing stays up for development.",
 };
 
 export default function BridgePage() {
   return (
     <>
       <PageHeader
-        eyebrow="Bridge · separate security gate"
+        eyebrow="Bridge · live on mainnet"
         title="Bridge status"
-        lede="A liquidity-backed bridge between the MRV ERC-20 on Robinhood Chain and native MRV on the Minerva chain, with explicit ledgers, guardian-attested settlement and cancellation, and no wrapped token. It is deployed on both testnets and moving test tokens; nothing of value crosses it yet."
+        lede="A liquidity-backed bridge between the MRV ERC-20 on Robinhood Chain and native MRV on the Minerva chain, with explicit ledgers, guardian-attested settlement and cancellation, and no wrapped token. Live on mainnet since 4 December 2026: ERC-20 MRV deposited on Robinhood Chain is released as native MRV from the genesis reserve. The reverse direction is open within the inventory the Robinhood Chain liquidity vault holds. Unaudited; use amounts you can afford to lose."
         art="ethereum-bridge"
         artCaption="Bridge"
       />
@@ -55,12 +79,14 @@ export default function BridgePage() {
             ["Contracts and relayer", "LOCALLY TESTED", "42 Foundry tests including ledger invariant fuzzing; relayer, indexer and monitor test suites pass"],
             ["Minerva testnet deployment", "IMPLEMENTED", "Vault, message registry and guardian verifier deployed on chain 77138 on 3 December 2026 through a post-quantum account; 1,000 test MRV of inventory"],
             ["Robinhood Chain Testnet deployment", "IMPLEMENTED", "Deposit adapter, liquidity vault, registry, guardian manager, fee collector and reward distributor on chain 46630 over a test MRV token"],
-            ["Guardians", "IMPLEMENTED", "Three guardians, threshold two of three, on both chains. Attestations are classical (EIP-191) signatures; this is a known gap against the exact claim"],
+            ["Guardians", "IMPLEMENTED", "Three guardians, threshold two of three, on both chains. On Minerva they sign with ML-DSA-65 keys checked by the verifier precompile; on Robinhood Chain they are classical secp256k1 keys, a known gap against the exact claim"],
             ["Live round trip", "IMPLEMENTED", "Run on 3 December 2026 between the two testnets: 2 test MRV deposited on Robinhood Chain Testnet, released as native MRV after finality, locked back and released as ERC-20, both escrows settled by the hosted relayer; transaction hashes below"],
             ["Hosted services", "IMPLEMENTED", "Relayer in execute mode, indexer, monitor and the bridge web app run on the testnet host behind testnet.minervachain.org/bridge since 3 December 2026"],
             ["Instant lane", "IMPLEMENTED", "Since 4 December 2026 releases up to 1,000 test MRV go out as soon as the source transaction is in a block, about 15 seconds either way, with a 5,000 MRV cap on fast releases still awaiting full finality; larger transfers wait for the rollup's finalized tag or six Minerva blocks"],
-            ["Mainnet MRV", "PLANNED", `The MRV token at ${TOKEN.address.slice(0, 10)}… is not connected to any bridge contract; the mainnet bridge opens with the Minerva mainnet and its genesis bridge reserve`],
-            ["Real-value launch", "PLANNED", "A separate gate: audit, PQ-controlled guardians, the recorded live-testnet proof, loss-allocation policy"],
+            ["Mainnet deployment", "IMPLEMENTED", `Robinhood Chain (4663) deposit adapter, liquidity vault, registry and guardian manager over the MRV token ${TOKEN.address.slice(0, 10)}…; Minerva (77139) vault, registry and ML-DSA-65 guardian verifier written into the genesis block of 4 December 2026`],
+            ["Mainnet deposits", "IMPLEMENTED", "Open since 4 December 2026: the relayer on the mainnet host releases native MRV from the 994,141,665 MRV genesis reserve. Releases up to 1,000 MRV take the instant lane (about 15 seconds after the deposit is in a Robinhood Chain block, at most 5,000 MRV of such releases awaiting finality at once); larger deposits wait until the rollup's finalized tag covers the deposit, about 20 minutes"],
+            ["Mainnet withdrawals (Minerva to Robinhood Chain)", "IMPLEMENTED", "Open since 4 December 2026 within what the Robinhood Chain liquidity vault holds. The vault is refilled by settled deposits and held no liquidity-provider deposits as of 5 December 2026. A lock the vault cannot cover expires after its deadline (two hours in the app), guardians then attest a cancellation and the sender reclaims it from the Minerva vault; nothing refunds on a timer alone"],
+            ["External audit", "PLANNED", "No third-party review yet. Admin and pauser roles are held by single keys; moving them to PQ-controlled guardians is open work"],
           ].map(([surface, status, note]) => (
             <div key={surface} className="rule grid gap-3 py-5 md:grid-cols-12">
               <dt className="font-display text-[17px] md:col-span-4">{surface}</dt>
@@ -80,9 +106,9 @@ export default function BridgePage() {
         <ul className="lg:col-span-8 grid gap-4 md:grid-cols-2">
           {[
             ["Liquidity model", "V1 is a pure liquidity pool. LP principal can become unavailable while bridge demand consumes Ethereum-side liquidity; fees, caps and epoch rewards constrain, not remove, that risk."],
-            ["Guardians", "Releases need a guardian threshold on both chains; a relayer alone moves nothing. The guardian keys are classical today, so bridged funds are outside the post-quantum claim."],
+            ["Guardians", "Releases need a guardian threshold on both chains; the relayer key alone moves nothing, though today the operator that runs the relayer also holds the guardian keys. The Robinhood Chain guardian keys are classical today, so bridged funds are outside the post-quantum claim."],
             ["Cancellation", "Refunds follow evidence, never a timer: a destination must have recorded the message as expired before guardians sign a cancellation. Double payout is impossible by construction."],
-            ["Test tokens only", "The contracts below hold testnet MRV with no value. The mainnet MRV token is not bridgeable yet; a site offering to bridge it today is unrelated to Minerva."],
+            ["Unaudited mainnet", "The mainnet contracts below are the only place MRV crosses. Any other site offering to bridge MRV is unrelated to Minerva. The code is unaudited; caps are 100,000 MRV per transfer and 500,000 MRV per day at 0.3 % fee."],
           ].map(([title, body]) => (
             <li key={title} className="panel p-5">
               <h3 className="font-display text-[16px]">{title}</h3>
@@ -90,6 +116,37 @@ export default function BridgePage() {
             </li>
           ))}
         </ul>
+      </section>
+
+      <section className="wrap rule grid gap-10 py-14 lg:grid-cols-12">
+        <div className="lg:col-span-4">
+          <h2 className="eyebrow">Mainnet deployments</h2>
+          <p className="mt-3 text-[13px] text-ink-2">
+            Robinhood Chain contracts deployed on {ROBINHOOD_MAINNET.deployedOn}, sources verified on Sourcify. The Minerva side
+            is part of the genesis block; records in <code>bridge/deployments/</code> of the public repository.
+          </p>
+          <a href={MAINNET.bridge} className="link arrow mt-4 inline-block text-[14px]" rel="noreferrer noopener">
+            Use the mainnet bridge
+          </a>
+          <p className="mt-2 text-[13px] text-ink-3">
+            Needs MRV on Robinhood Chain and Minerva Wallet for the Minerva side. Relayer and indexer status at the same host under <code>/bridge/relayer/</code> and <code>/bridge/indexer/</code>.
+          </p>
+        </div>
+        <div className="lg:col-span-8 grid gap-8">
+          {[ROBINHOOD_MAINNET, MINERVA_MAINNET].map((side) => (
+            <div key={side.chain}>
+              <h3 className="font-display text-[17px]">{side.chain}</h3>
+              <dl className="mt-3">
+                {side.contracts.map(([name, address]) => (
+                  <div key={address} className="rule grid gap-1 py-3 md:grid-cols-12">
+                    <dt className="text-[13px] text-ink-2 md:col-span-4">{name}</dt>
+                    <dd className="font-mono text-[13px] break-all md:col-span-8">{address}</dd>
+                  </div>
+                ))}
+              </dl>
+            </div>
+          ))}
+        </div>
       </section>
 
       <section className="wrap rule grid gap-10 py-14 lg:grid-cols-12">
@@ -102,7 +159,7 @@ export default function BridgePage() {
           <a href="https://testnet.minervachain.org/bridge" className="link arrow mt-4 inline-block text-[14px]" rel="noreferrer noopener">
             Use the testnet bridge
           </a>
-          <p className="mt-2 text-[12px] text-ink-3">
+          <p className="mt-2 text-[13px] text-ink-3">
             Needs test MRV on Robinhood Chain Testnet or test MRV from the Minerva faucet, and Minerva Wallet for the Minerva side. Relayer and indexer status at the same host under <code>/bridge/relayer/</code> and <code>/bridge/indexer/</code>.
           </p>
         </div>
@@ -114,7 +171,7 @@ export default function BridgePage() {
                 {side.contracts.map(([name, address]) => (
                   <div key={address} className="rule grid gap-1 py-3 md:grid-cols-12">
                     <dt className="text-[13px] text-ink-2 md:col-span-4">{name}</dt>
-                    <dd className="font-mono text-[12px] break-all md:col-span-8">{address}</dd>
+                    <dd className="font-mono text-[13px] break-all md:col-span-8">{address}</dd>
                   </div>
                 ))}
               </dl>
@@ -131,7 +188,7 @@ export default function BridgePage() {
               ].map(([name, hash]) => (
                 <div key={hash} className="rule grid gap-1 py-3 md:grid-cols-12">
                   <dt className="text-[13px] text-ink-2 md:col-span-4">{name}</dt>
-                  <dd className="font-mono text-[12px] break-all md:col-span-8">{hash}</dd>
+                  <dd className="font-mono text-[13px] break-all md:col-span-8">{hash}</dd>
                 </div>
               ))}
             </dl>
@@ -144,7 +201,7 @@ export default function BridgePage() {
             <Link href="/token/" className="link">
               {TOKEN.address}
             </Link>{" "}
-            on Robinhood Chain. It is listed here so nobody mistakes the test token above for it.
+            on Robinhood Chain, listed above under the mainnet deployments. The test token here has no value.
           </p>
         </div>
       </section>

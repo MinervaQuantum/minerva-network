@@ -1,6 +1,16 @@
 # @minervaquantum/chain-config
 
-Shared Minerva chain metadata for wallets, apps, services, faucets, explorers, and SDK consumers.
+Shared Minerva chain metadata for wallets, apps, services, explorers, and SDK consumers.
+
+## Networks
+
+| Network | Chain ID | RPC | Explorer |
+| --- | --- | --- | --- |
+| Minerva mainnet (`mainnet`) | 77139 | `https://mainnet.minervachain.org/rpc` | `https://mainnet.minervachain.org/explorer` |
+| Minerva testnet (`testnet`) | 77138 | `https://testnet.minervachain.org/rpc` | `https://testnet.minervachain.org/explorer` |
+
+The mainnet has no faucet. The testnet faucet is at `https://testnet.minervachain.org`.
+PQ accounts derive the same address on both networks.
 
 ## Install
 
@@ -9,12 +19,24 @@ npm install @minervaquantum/chain-config
 ```
 
 ```ts
-import { minervaTestnet, walletAddEthereumChainParams } from "@minervaquantum/chain-config";
+import {
+  minervaMainnet,
+  minervaTestnet,
+  MINERVA_MAINNET_RPC_URL,
+  MINERVA_MAINNET_GENESIS_HASH,
+  walletAddEthereumChainParams,
+} from "@minervaquantum/chain-config";
 
-console.log(minervaTestnet.chainId);
-console.log(minervaTestnet.rpcUrls[0]);
-console.log(walletAddEthereumChainParams(minervaTestnet));
+console.log(minervaMainnet.chainId); // 77139
+console.log(MINERVA_MAINNET_RPC_URL);
+console.log(MINERVA_MAINNET_GENESIS_HASH);
+console.log(walletAddEthereumChainParams(minervaMainnet));
+
+console.log(minervaTestnet.chainId); // 77138
 ```
+
+`getConfiguredMinervaNetwork("mainnet")` and `getMinervaNetworkByChainId(77139)` resolve the same
+config; `MINERVA_NETWORK=mainnet` selects it in services that read the environment.
 
 This package contains public network metadata only. Do not place production private keys, RPC secrets, server credentials, or deployer material here.
 

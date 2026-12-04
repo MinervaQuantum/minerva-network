@@ -272,6 +272,13 @@
     text-align: right;
     overflow-wrap: anywhere;
   }
+  .kv-left {
+    grid-template-columns: 176px minmax(0, 1fr);
+  }
+  .kv-left > dd {
+    text-align: left;
+    line-height: 1.6;
+  }
 
   @media (max-width: 640px) {
     .kv {

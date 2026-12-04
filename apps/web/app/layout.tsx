@@ -40,7 +40,7 @@ export const metadata: Metadata = {
     template: "%s · Minerva",
   },
   description:
-    "Mineable Layer 1 with EVM smart contracts and ML-DSA-65 account authorization enforced by consensus. Public testnet, wallet, SDK and documentation.",
+    "Mineable Layer 1 with EVM smart contracts and ML-DSA-65 account authorization enforced by consensus. Mainnet live since December 2026, wallet, SDK and documentation.",
   openGraph: {
     type: "website",
     siteName: "Minerva",

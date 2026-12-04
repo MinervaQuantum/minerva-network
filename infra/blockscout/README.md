@@ -68,3 +68,16 @@ Notes:
    symlink into `sites-enabled`, `sudo nginx -t && sudo systemctl reload nginx`.
 3. TLS: `sudo certbot --nginx -d blockscout.minervachain.org` (adds the 443 server block).
 4. Check `https://blockscout.minervachain.org/api/v2/stats` and the home page.
+
+## Mainnet host
+
+The same stack runs on `minerva-mainnet-1` with the env files under `envs.minerva-mainnet/` (chain
+77139, hostnames `blockscout-mainnet.minervachain.org` and `mainnet.minervachain.org`). The secrets
+file `/opt/minerva/secrets/blockscout.env` there additionally sets `BLOCKSCOUT_ENV_DIR=envs.minerva-mainnet`
+and `MINERVA_NODE_NETWORK=minerva-mainnet_default`, so `docker compose up -d` from
+`/opt/minerva/blockscout` needs no other flags. Host nginx: `../nginx/blockscout-mainnet.minervachain.org.conf`
+(certbot after DNS). The six images (`minerva/blockscout-backend:12.1.0`, `minerva/blockscout-frontend:2.13.1`,
+stats, smart-contract-verifier, sig-provider, visualizer) were copied from the testnet host on 2026-12-04.
+The frontend downloads `NEXT_PUBLIC_NETWORK_LOGO` / `NEXT_PUBLIC_NETWORK_ICON` at start and refuses to
+start if they are unreachable; the mainnet env therefore points them at `https://minervachain.org/brand/`
+instead of the (not yet resolving) mainnet host. Rehearsed on 2026-12-04 against the candidate genesis.

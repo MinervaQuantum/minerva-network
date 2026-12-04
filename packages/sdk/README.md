@@ -15,8 +15,20 @@ install them directly when an app needs only chain metadata or only raw PQ signi
 
 The SDK exposes Minerva network metadata, standard JSON-RPC helpers, MRV balance reads,
 Minerva account status reads, and PQ-native transaction helpers. It intentionally does
-not include private keys, server env files, faucet seeds, relayer secrets, or testnet
+not include private keys, server env files, faucet seeds, relayer secrets, or network
 launch artifacts.
+
+## Networks
+
+| Network | `networkName` | Chain ID | RPC |
+| --- | --- | --- | --- |
+| Minerva mainnet | `"mainnet"` | 77139 | `https://mainnet.minervachain.org/rpc` |
+| Minerva testnet | `"testnet"` | 77138 | `https://testnet.minervachain.org/rpc` |
+
+Pass `networkName: "mainnet"` to `createMinervaClient` for the mainnet. A client created
+without `networkName` still targets the testnet in this release. The mainnet endpoint
+constants (`MINERVA_MAINNET_RPC_URL`, `MINERVA_MAINNET_EXPLORER_URL`,
+`MINERVA_MAINNET_GENESIS_HASH`, ...) are re-exported from `@minervaquantum/chain-config`.
 
 ```ts
 import {
@@ -26,7 +38,7 @@ import {
   sendPQTransaction,
 } from "@minervaquantum/sdk";
 
-const client = createMinervaClient({ networkName: "testnet" });
+const client = createMinervaClient({ networkName: "mainnet" }); // or "testnet"
 
 const account = createPQAccount();
 const balance = await getMrvBalance(client, account.address);

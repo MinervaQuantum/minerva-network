@@ -1,13 +1,19 @@
 export const SITE_URL = "https://minervachain.org";
 
+/** Binance Web3 token page for MRV on Robinhood Chain (price chart and trades). */
+export const CHART_URL = "https://web3.binance.com/en-PH/token/robinhood/0xbcc08d83defafd003ec20dbab1de2bf9e9e5e880";
+
 export const NAV = [
   { href: "/network/", label: "Network" },
   { href: "/accounts/", label: "Accounts" },
   { href: "/build/", label: "Build" },
   { href: "/token/", label: "Token" },
+  { href: CHART_URL, label: "Chart" },
   { href: "/security/", label: "Security" },
+  { href: "/bridge/", label: "Bridge" },
+  { href: "/roadmap/", label: "Roadmap" },
   { href: "/docs/", label: "Docs" },
-  { href: "https://testnet.minervachain.org/explorer", label: "Explorer" },
+  { href: "https://mainnet.minervachain.org/explorer", label: "Explorer" },
 ] as const;
 
 export const TESTNET = {
@@ -37,7 +43,33 @@ export const TESTNET = {
 } as const;
 
 export const DEVNET = { chainId: 77137, profile: "minerva-devnet" } as const;
-export const MAINNET = { chainId: 77139, status: "reserved; no genesis" } as const;
+export const MAINNET = {
+  name: "Minerva",
+  chainId: 77139,
+  profile: "minerva-mainnet",
+  site: "https://mainnet.minervachain.org",
+  rpc: "https://mainnet.minervachain.org/rpc",
+  relayer: "https://mainnet.minervachain.org/pq-dev/send-raw",
+  indexer: "https://mainnet.minervachain.org/api/indexer",
+  explorer: "https://mainnet.minervachain.org/explorer",
+  blockscout: "https://blockscout-mainnet.minervachain.org",
+  bridge: "https://mainnet.minervachain.org/bridge",
+  genesisFile: "https://mainnet.minervachain.org/genesis.json",
+  bootnodesFile: "https://mainnet.minervachain.org/bootnodes.json",
+  genesisHash: "0xc6c1ed201cf79b13116217843a4711628f02d58bedfa4100a7fb3b4385f7dd07",
+  bootnodes: [
+    "enode://d2c423002b5fe7564791948210966b521434010ccf7041d31df0205ffe4a31223895974f1778ede6e742bea0ab4cb7f25f8833e2c7da5bde0d35d2ee0240aa17@40.160.80.95:30303",
+    "enode://78cf6e41f4c046cdbfce7b339f1ed4cbb54ff30660323e323fa12f9717bcd865aa4c5619aea0368e904e7b83e858c71f491eb6e1b0a3282a80d4ae0fb9ff0bd0@148.113.222.230:30303",
+  ],
+  genesisDifficulty: "0x600000",
+  launchedOn: "2026-12-04",
+  operatorNodes: 2,
+  /** Genesis allocations, see docs/05-supply-statement.md: nothing else holds a balance at block 0. */
+  genesisAlloc: [
+    ["0x…0303", "MinervaNativeBridgeVault", "994,141,665 MRV bridge reserve"],
+    ["0x…0205", "MinervaMigrationReserve", "1,000,000 MRV migration reserve"],
+  ],
+} as const;
 
 export const TOKEN = {
   name: "Minerva",
@@ -47,9 +79,7 @@ export const TOKEN = {
   chainId: 4663,
   address: "0xBCc08d83dEFafd003ec20dBAB1De2bf9E9E5E880",
   explorer: "https://robinhoodchain.blockscout.com/token/0xBCc08d83dEFafd003ec20dBAB1De2bf9E9E5E880",
-  chart: "https://dexscreener.com/robinhood/0xf967a79f47a9a82d31f137d201319e997e8237ac39539d977b1657e8c1ce7b7c",
-  chartEmbed:
-    "https://dexscreener.com/robinhood/0xf967a79f47a9a82d31f137d201319e997e8237ac39539d977b1657e8c1ce7b7c?embed=1&theme=dark&trades=0&info=0",
+  chart: CHART_URL,
   /** totalSupply() read on 2026-12-03; the token has no mint function reachable by anyone. */
   totalSupply: "994,141,665",
   totalSupplyReadOn: "2026-12-03",
@@ -70,8 +100,8 @@ export const SUPPLY = {
 } as const;
 
 export const WALLET = {
-  version: "0.2.1",
-  downloads: "https://testnet.minervachain.org/downloads/0.2.1/",
+  version: "0.3.2",
+  downloads: "https://testnet.minervachain.org/downloads/0.3.2/",
   downloadsIndex: "https://testnet.minervachain.org/downloads/",
   chromeWebStore: "https://chromewebstore.google.com/detail/minerva-wallet/iegidkffkmhmbmdhckcgdcphjkakjjno",
   githubReleases: "https://github.com/MinervaQuantum/minerva-wallet/releases",

@@ -1,0 +1,18 @@
+{
+  "chainId": 77139,
+  "deploymentMode": "genesis-system-contracts",
+  "systemInstalled": true,
+  "securityModeRegistry": "0x0000000000000000000000000000000000000201",
+  "accountReadinessRegistry": "0x0000000000000000000000000000000000000202",
+  "minervaAccountFactory": "0x0000000000000000000000000000000000000203",
+  "accountControlRegistry": "0x0000000000000000000000000000000000000204",
+  "mldsa65Precompile": "0x0000000000000000000000000000000000004D00",
+  "minervaNativeBridge": {
+    "registry": "0x0000000000000000000000000000000000000301",
+    "guardianVerifier": "0x0000000000000000000000000000000000000302",
+    "nativeBridgeVault": "0x0000000000000000000000000000000000000303",
+    "bridgeAdmin": "0x1B8b01c78A71139A2796ce34a306304A58Cbc613",
+    "bridgeGuardian": "0x5D43f0D008fBcF441145aC547bc8b967247D2fC3",
+    "deploymentMode": "genesis-native-bridge-contracts"
+  }
+}

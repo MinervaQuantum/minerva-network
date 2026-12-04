@@ -107,7 +107,7 @@ export function SecurityCenter({ standalone = false }: { standalone?: boolean })
           </div>
         </div>
 
-        <p className="mono mt-5 max-w-[80ch] text-[12px] text-ink-2">
+        <p className="mono mt-5 max-w-[80ch] text-[13px] text-ink-2">
           This page never asks for a key or a Recovery Kit. Signing and recovery happen in{" "}
           <a href={WALLET.downloads} className="link" rel="noreferrer noopener">
             Minerva Wallet {WALLET.version}
