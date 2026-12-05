@@ -246,11 +246,13 @@ export default function AddressPage() {
   const data = state.data;
   const isContract = data.isContract || data.live.hasCode === true;
   const isPq = Boolean(data.pqAccount) || Boolean(data.live.accountControl?.exists);
+  // Minerva reserves 0x…4D00 to 0x…4DFF for precompiles: native code in the node, no bytecode at the address.
+  const isPrecompile = /^0x0{34}4d[0-9a-f]{2}$/i.test(address);
 
   return (
     <>
       <PageHead
-        eyebrow={isContract ? (data.token ? "Token contract" : "Contract") : isPq ? "PQ account" : "Address"}
+        eyebrow={isPrecompile ? "Precompile" : isContract ? (data.token ? "Token contract" : "Contract") : isPq ? "PQ account" : "Address"}
         title={<Hash value={address} kind="none" full />}
         aside={
           <span className="ex-row">
@@ -268,7 +270,16 @@ export default function AddressPage() {
             rows={[
               ["Balance", <strong>{data.live.balanceWei !== null ? `${toMrvExact(data.live.balanceWei)} MRV` : "unavailable"}</strong>],
               ["Nonce", data.live.nonce ?? "unavailable"],
-              ["Code", data.live.hasCode === null ? "unavailable" : data.live.hasCode ? bytes(data.live.codeSize) : "none (account)"],
+              [
+                "Code",
+                isPrecompile
+                  ? "precompile: implemented in the node, no bytecode by design (like ecrecover at 0x…01 on Ethereum)"
+                  : data.live.hasCode === null
+                    ? "unavailable"
+                    : data.live.hasCode
+                      ? bytes(data.live.codeSize)
+                      : "none (account)",
+              ],
               data.live.accountControl
                 ? ["Account control", <span>{data.live.accountControl.exists ? <>registered · {data.live.accountControl.deployed ? "deployed" : "not deployed"} · algorithm {data.live.accountControl.algorithm === 1 ? "ML-DSA-65" : data.live.accountControl.algorithm} · policy v{data.live.accountControl.policyVersion}</> : <span className="dim">no PQ control record{data.live.accountControl.controlRuleActive ? " (rule active)" : ""}</span>}</span>]
                 : null,

@@ -330,6 +330,11 @@ export const SHIPPED: { date: string; title: string; proof: { href: string; labe
   },
   {
     date: "2026-12-05",
+    title: "Check-it-yourself page: reserve and verifier calls with expected answers",
+    proof: { href: "/verify/", label: "Check it yourself" },
+  },
+  {
+    date: "2026-12-05",
     title: "Minerva Wallet 0.3.1: network switch in the extension",
     proof: { href: CHANGELOG_URL, label: "Changelog", external: true },
   },
@@ -416,7 +421,10 @@ export const NOT_PROMISED = [
   "Whether liquidity provider rewards are funded, migration reserve eligibility and further chains are undecided.",
 ];
 
-export const CHANGES: { date: string; text: string }[] = [{ date: "2026-12-05", text: "Page published." }];
+export const CHANGES: { date: string; text: string }[] = [
+  { date: "2026-12-05", text: "Page published." },
+  { date: "2026-12-05", text: "Shipped log: check-it-yourself page added." },
+];
 
 export const RELATED: { href: string; title: string; note: string; external?: boolean }[] = [
   { href: "/core-v1/", title: "Core v1 evidence", note: "What is implemented and tested, area by area, and what remains." },

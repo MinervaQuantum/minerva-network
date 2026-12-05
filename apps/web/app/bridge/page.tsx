@@ -125,6 +125,14 @@ export default function BridgePage() {
             Robinhood Chain contracts deployed on {ROBINHOOD_MAINNET.deployedOn}, sources verified on Sourcify. The Minerva side
             is part of the genesis block; records in <code>bridge/deployments/</code> of the public repository.
           </p>
+          <p className="mt-3 text-[13px] text-ink-2">
+            The reserve is checkable from a terminal: the native vault&apos;s balance on Minerva, the ERC-20 supply and the
+            liquidity vault&apos;s balance on Robinhood Chain.{" "}
+            <Link href="/verify/" className="link">
+              The exact calls and expected answers
+            </Link>
+            .
+          </p>
           <a href={MAINNET.bridge} className="link arrow mt-4 inline-block text-[14px]" rel="noreferrer noopener">
             Use the mainnet bridge
           </a>

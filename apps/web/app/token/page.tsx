@@ -116,6 +116,11 @@ export default function TokenPage() {
                 Bridge status and risk
               </Link>
             </li>
+            <li>
+              <Link href="/verify/" className="link arrow text-[15px]">
+                Check the reserve yourself
+              </Link>
+            </li>
           </ul>
         </div>
       </section>

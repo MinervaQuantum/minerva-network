@@ -36,6 +36,7 @@ const COLUMNS: { title: string; links: { href: string; label: string; external?:
     links: [
       { href: "/network/", label: "Run, mine, participate" },
       { href: "/roadmap/", label: "Roadmap" },
+      { href: "/verify/", label: "Check it yourself" },
       { href: MAINNET.genesisFile, label: "genesis.json", external: true },
       { href: MAINNET.bootnodesFile, label: "bootnodes.json", external: true },
       { href: "/privacy/", label: "Privacy" },

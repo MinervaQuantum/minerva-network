@@ -85,9 +85,18 @@ function envLabels(): Record<string, string> {
   }
 }
 
+const mainnetLabels: Record<string, string> = {
+  "0x0000000000000000000000000000000000000301": "Bridge · MinervaBridgeMessageRegistry",
+  "0x0000000000000000000000000000000000000302": "Bridge · MinervaPQGuardianVerifier",
+  "0x0000000000000000000000000000000000000303": "Bridge · MinervaNativeBridgeVault (bridge reserve)",
+  "0x1b8b01c78a71139a2796ce34a306304a58cbc613": "Bridge admin",
+  "0x5d43f0d008fbcf441145ac547bc8b967247d2fc3": "Bridge relayer",
+};
+
 export const labels: Record<string, string> = {
   ...builtinLabels,
   ...(network.chainId === 77138 ? testnetLabels : {}),
+  ...(network.chainId === 77139 ? mainnetLabels : {}),
   ...envLabels(),
 };
 
