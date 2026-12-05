@@ -172,7 +172,7 @@ export const CORE_V1: EvidenceArea[] = [
     scope: "Two builds of one commit compared byte for byte; signatures verified by the release tooling.",
     evidence: [
       "scripts/release/check-reproducible.sh: identical SHA-256 for two builds (commit 73a7404, 2026-10-20, linux/amd64, go1.22.12)",
-      "SSH-signed SHA256SUMS plus an ML-DSA-65 signature (context MINERVA_RELEASE_V1); wallet 0.2.1 through 0.3.2 published with the same scheme",
+      "SSH-signed SHA256SUMS plus an ML-DSA-65 signature (context MINERVA_RELEASE_V1); wallet 0.2.1 through 0.4.0 published with the same scheme",
     ],
     reproduce: ["bash scripts/release/check-reproducible.sh", "pnpm --filter @minervaquantum/pq-native-tx release:pq verify <pub> SHA256SUMS SHA256SUMS.mldsa65.json"],
     limitations: ["Reproducibility is shown for linux/amd64 only."],

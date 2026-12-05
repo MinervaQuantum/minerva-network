@@ -321,6 +321,11 @@ export const UPGRADES = {
 
 export const SHIPPED: { date: string; title: string; proof: { href: string; label: string; external?: boolean } }[] = [
   {
+    date: "2026-12-06",
+    title: "Minerva Wallet 0.4.0: hash-based accounts and hedged ML-DSA-65 signing",
+    proof: { href: CHANGELOG_URL, label: "Changelog", external: true },
+  },
+  {
     date: "2026-12-05",
     title: "Public documentation site",
     proof: { href: DOCS_SITE_URL, label: "docs.minervachain.org", external: true },
@@ -427,6 +432,7 @@ export const CHANGES: { date: string; text: string }[] = [
   { date: "2026-12-05", text: "Page published." },
   { date: "2026-12-05", text: "Shipped log: check-it-yourself page added." },
   { date: "2026-12-06", text: "Hash-based accounts moved from Later to Now: built, and scheduled on the testnet at block 307,000." },
+  { date: "2026-12-06", text: "Shipped log: Minerva Wallet 0.4.0." },
 ];
 
 export const RELATED: { href: string; title: string; note: string; external?: boolean }[] = [

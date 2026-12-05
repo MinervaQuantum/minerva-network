@@ -100,8 +100,8 @@ export const SUPPLY = {
 } as const;
 
 export const WALLET = {
-  version: "0.3.2",
-  downloads: "https://testnet.minervachain.org/downloads/0.3.2/",
+  version: "0.4.0",
+  downloads: "https://testnet.minervachain.org/downloads/0.4.0/",
   downloadsIndex: "https://testnet.minervachain.org/downloads/",
   chromeWebStore: "https://chromewebstore.google.com/detail/minerva-wallet/iegidkffkmhmbmdhckcgdcphjkakjjno",
   githubReleases: "https://github.com/MinervaQuantum/minerva-wallet/releases",
