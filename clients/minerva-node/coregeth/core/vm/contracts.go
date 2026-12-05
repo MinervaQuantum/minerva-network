@@ -105,6 +105,9 @@ func PrecompiledContractsForConfig(config ctypes.ChainConfigurator, bn *big.Int,
 	if config.IsEnabledByTime(config.GetEIP4844TransitionTime, bt) || config.IsEnabled(config.GetEIP4844Transition, bn) {
 		precompileds[common.BytesToAddress([]byte{0x0a})] = &kzgPointEvaluation{}
 	}
+	if IsMinervaHashLadderPrecompileEnabled(config, bn) {
+		precompileds[MinervaHashLadderPrecompileAddress] = &mrvHashLadderVerify{}
+	}
 	if IsMinervaMLDSA65PrecompileEnabled(config, bn) {
 		precompileds[MinervaMLDSA65PrecompileAddress] = &mrvMLDSA65Verify{}
 	}

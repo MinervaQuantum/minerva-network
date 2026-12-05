@@ -104,6 +104,37 @@ var (
 	ErrMinervaPolicyVersion        = errors.New("minerva: transaction policy version does not match the account's control record")
 )
 
+// IsMinervaHashLadderEnabled reports whether MHL-1 hash-ladder keys (algorithm 2)
+// are admitted at block bn.
+func IsMinervaHashLadderEnabled(config ctypes.ChainConfigurator, bn *big.Int) bool {
+	if config == nil {
+		return false
+	}
+	return config.IsEnabled(config.GetMinervaHashLadderTransition, bn)
+}
+
+// ApplyMinervaHashLadderFork installs the hash-ladder account factory at
+// 0x…0206. It runs once, at the minervaHashLadder fork block, before the block's
+// transactions, in block processing, block production and chain generation alike.
+func ApplyMinervaHashLadderFork(config ctypes.ChainConfigurator, number uint64, statedb vm.StateDB) {
+	if config == nil {
+		return
+	}
+	at := config.GetMinervaHashLadderTransition()
+	if at == nil || *at != number {
+		return
+	}
+	factory := types.MinervaSystemHashLadderAccountFactory
+	if !statedb.Exist(factory) {
+		statedb.CreateAccount(factory)
+	}
+	statedb.SetCode(factory, types.MinervaHashLadderAccountFactoryRuntime)
+	if statedb.GetNonce(factory) == 0 {
+		// EIP-161: a contract account starts at nonce 1.
+		statedb.SetNonce(factory, 1)
+	}
+}
+
 // IsMinervaAccountControlEnabled reports whether deployed accounts' control
 // records are a consensus check for native transactions at block bn.
 func IsMinervaAccountControlEnabled(config ctypes.ChainConfigurator, bn *big.Int) bool {
@@ -235,6 +266,12 @@ func PackMinervaDeviceKey(rec MinervaDeviceKey) (packed common.Hash) {
 func ValidateMinervaAccountControl(config ctypes.ChainConfigurator, bn *big.Int, statedb vm.StateDB, auth *types.MinervaPQAuth, to *common.Address, value *big.Int) error {
 	if auth == nil {
 		return nil
+	}
+	// Algorithm 2 (MHL-1) exists only from the minervaHashLadder fork. Sender
+	// verification accepts its signatures cryptographically; this is the activation
+	// gate, applied by the txpool and by block processing alike.
+	if auth.Algorithm == types.MinervaPQAlgorithmHashLadder1 && !IsMinervaHashLadderEnabled(config, bn) {
+		return fmt.Errorf("%w: algorithm %d requires the minervaHashLadder activation", ErrMinervaControlAlgorithm, auth.Algorithm)
 	}
 	if !IsMinervaAccountControlEnabled(config, bn) {
 		// Without the activation the CREATE2 binding, enforced by sender derivation

@@ -262,6 +262,7 @@ type CoreGethChainConfig struct {
 	MinervaMLDSA65PrecompileFBlock *big.Int `json:"minervaMLDSA65PrecompileFBlock,omitempty"`
 	MinervaAccountControlFBlock    *big.Int `json:"minervaAccountControlFBlock,omitempty"`
 	MinervaEmissionFBlock          *big.Int `json:"minervaEmissionFBlock,omitempty"`
+	MinervaHashLadderFBlock        *big.Int `json:"minervaHashLadderFBlock,omitempty"`
 
 	// Various consensus engines
 	Ethash    *ctypes.EthashConfig `json:"ethash,omitempty"`

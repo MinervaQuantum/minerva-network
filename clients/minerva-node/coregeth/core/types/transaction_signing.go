@@ -18,6 +18,7 @@ package types
 
 import (
 	"crypto/ecdsa"
+	"encoding/binary"
 	"errors"
 	"fmt"
 	"math/big"
@@ -25,6 +26,7 @@ import (
 	circlmldsa65 "github.com/cloudflare/circl/sign/mldsa/mldsa65"
 	"github.com/ethereum/go-ethereum/common"
 	"github.com/ethereum/go-ethereum/crypto"
+	"github.com/ethereum/go-ethereum/crypto/hashladder"
 	"github.com/ethereum/go-ethereum/params/types/ctypes"
 )
 
@@ -437,9 +439,20 @@ func minervaPQSender(chainID *big.Int, tx *Transaction) (common.Address, error) 
 	if qtx.Account == (common.Address{}) {
 		return common.Address{}, ErrInvalidMinervaPQAuth
 	}
-	if qtx.PQAlgorithm != MinervaPQAlgorithmMLDSA65 {
+	switch qtx.PQAlgorithm {
+	case MinervaPQAlgorithmMLDSA65:
+		return minervaMLDSA65Sender(qtx)
+	case MinervaPQAlgorithmHashLadder1:
+		// Admitted only from the minervaHashLadder fork; the activation is checked by
+		// core.ValidateMinervaAccountControl, which the txpool and block processing
+		// both run. Before it, every node rejects algorithm 2.
+		return minervaHashLadderSender(qtx)
+	default:
 		return common.Address{}, ErrInvalidMinervaPQAuth
 	}
+}
+
+func minervaMLDSA65Sender(qtx *MinervaPQTx) (common.Address, error) {
 	if len(qtx.PQPublicKey) != MLDSA65PublicKeySize || len(qtx.PQSignature) != MLDSA65SignatureSize {
 		return common.Address{}, ErrInvalidMinervaPQAuth
 	}
@@ -458,6 +471,31 @@ func minervaPQSender(chainID *big.Int, tx *Transaction) (common.Address, error) 
 	}
 	hash := qtx.signingHash()
 	if !circlmldsa65.Verify(&publicKey, hash.Bytes(), qtx.pqContext(), qtx.PQSignature) {
+		return common.Address{}, ErrInvalidMinervaPQAuth
+	}
+	return qtx.Account, nil
+}
+
+// minervaHashLadderSender verifies an MHL-1 (algorithm 2) authorization.
+//
+// One-time key safety: the key carries its startNonce, so the signature's leaf
+// index must equal Nonce - startNonce. For a given key startNonce is fixed (it is
+// part of the key commitment and of the signing hash) and an account nonce never
+// decreases, so no leaf can be used twice.
+func minervaHashLadderSender(qtx *MinervaPQTx) (common.Address, error) {
+	if len(qtx.PQPublicKey) != HashLadderKeySize || len(qtx.PQSignature) != HashLadderSignatureSize {
+		return common.Address{}, ErrInvalidMinervaPQAuth
+	}
+	startNonce := binary.BigEndian.Uint64(qtx.PQPublicKey[hashladder.PublicKeySize:])
+	idx, ok := hashladder.SignatureIndex(qtx.PQSignature)
+	if !ok || qtx.Nonce < startNonce || qtx.Nonce-startNonce != uint64(idx) {
+		return common.Address{}, ErrInvalidMinervaPQAuth
+	}
+	if qtx.PolicyVersion == 0 && qtx.Account != MinervaHashLadderAccountAddress(qtx.PQPublicKey, qtx.FactorySalt) {
+		return common.Address{}, ErrInvalidMinervaPQAuth
+	}
+	hash := qtx.signingHash()
+	if !hashladder.Verify(qtx.PQPublicKey[:hashladder.PublicKeySize], hash.Bytes(), qtx.pqContext(), qtx.PQSignature) {
 		return common.Address{}, ErrInvalidMinervaPQAuth
 	}
 	return qtx.Account, nil

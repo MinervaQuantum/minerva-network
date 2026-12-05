@@ -14,7 +14,7 @@ import { MAINNET, SUPPLY, TESTNET, WALLET } from "./site";
  * Release dates follow the public changelog; the mainnet launch time is UTC. Bump ROADMAP_UPDATED
  * and add a CHANGES line with every edit.
  */
-export const ROADMAP_UPDATED = "2026-12-05";
+export const ROADMAP_UPDATED = "2026-12-06";
 
 const MONTHS = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
 
@@ -267,12 +267,14 @@ export const ITEMS: RoadmapItem[] = [
     outcome: "Specified. It changes the account contract, and how it reaches existing mainnet accounts is undecided.",
   },
   {
-    id: "hash-based-fallback",
-    horizon: "later",
+    id: "hash-based-accounts",
+    horizon: "now",
     track: "Network",
-    flag: "Research",
-    title: "Hash-based fallback signatures",
-    outcome: "SLH-DSA as a second algorithm, and the means to change algorithms.",
+    title: "Hash-based accounts (MHL-1)",
+    outcome:
+      "A second account key type whose security rests on keccak256 alone, chosen at account creation. Consensus binds each one-time key to the account nonce, so none can be used twice. Built and tested; scheduled on the testnet at block 307,000.",
+    done: "Mainnet activates the minervaHashLadder upgrade at an announced block, and Minerva Wallet creates, sends from and rotates hash-based accounts there.",
+    link: { href: "https://docs.minervachain.org/protocol/hash-based-accounts", label: "How it works", external: true },
   },
   {
     id: "pq-remote-guardians",
@@ -313,7 +315,7 @@ export const UPGRADES = {
   facts: [
     ["Forks at genesis", "all four protocol forks, block 0"],
     ["Forks since genesis", "none"],
-    ["Would need a fork", "ML-DSA gas model · node identity and transport · hash-based fallback signatures"],
+    ["Would need a fork", "ML-DSA gas model · node identity and transport · hash-based accounts (scheduled on testnet)"],
   ] as const,
 };
 
@@ -424,6 +426,7 @@ export const NOT_PROMISED = [
 export const CHANGES: { date: string; text: string }[] = [
   { date: "2026-12-05", text: "Page published." },
   { date: "2026-12-05", text: "Shipped log: check-it-yourself page added." },
+  { date: "2026-12-06", text: "Hash-based accounts moved from Later to Now: built, and scheduled on the testnet at block 307,000." },
 ];
 
 export const RELATED: { href: string; title: string; note: string; external?: boolean }[] = [

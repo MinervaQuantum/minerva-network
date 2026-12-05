@@ -6,6 +6,18 @@ import {
   MINERVA_ACCOUNT_READINESS_REGISTRY,
   MINERVA_SECURITY_MODE_REGISTRY,
 } from "./system-contracts.js";
+import {
+  MHL1_CAPACITY,
+  MHL1_PUBLIC_KEY_BYTES,
+  MHL1_SIGNATURE_BYTES,
+  MINERVA_PQ_ALGORITHM_HASH_LADDER_1,
+  generateMHL1KeyPair,
+  signMHL1,
+} from "./mhl1.js";
+import {
+  MINERVA_HASH_LADDER_ACCOUNT_CREATION_CODE,
+  MINERVA_HASH_LADDER_ACCOUNT_FACTORY,
+} from "./hash-ladder-contracts.js";
 
 export {
   MINERVA_ACCOUNT_CONTROL_REGISTRY,
@@ -18,6 +30,9 @@ export {
 } from "./system-contracts.js";
 
 export type { Hex };
+
+export * from "./mhl1.js";
+export * from "./hash-ladder-contracts.js";
 
 /** MinervaPQTxV1 EIP-2718 type byte: 0x4D ("M"). 0x04 is EIP-7702 on Ethereum and is never used. */
 export const MINERVA_PQ_TX_TYPE = 0x4d;
@@ -77,7 +92,10 @@ export interface MinervaPQTxV1Signed extends MinervaPQTxV1Unsigned {
 }
 
 export interface MinervaPQTxV1SignRequest extends MinervaPQTxV1Unsigned {
-  pqPrivateKey: Hex;
+  /** ML-DSA-65 secret key (algorithm 1). */
+  pqPrivateKey?: Hex;
+  /** MHL-1 master seed (algorithm 2). The leaf is derived from the nonce and the key's startNonce. */
+  mhl1Seed?: Hex;
 }
 
 export interface MinervaPQTxV1SignResult {
@@ -231,8 +249,8 @@ function quantityToRlpHex(value: bigint): Hex {
 
 function normalizePQAlgorithm(value: number | undefined): number {
   const algorithm = value ?? MINERVA_PQ_ALGORITHM_MLDSA65;
-  if (algorithm !== MINERVA_PQ_ALGORITHM_MLDSA65) {
-    throw new Error(`unsupported pqAlgorithm ${algorithm}; MinervaPQTxV1 accepts 1 (ML-DSA-65)`);
+  if (algorithm !== MINERVA_PQ_ALGORITHM_MLDSA65 && algorithm !== MINERVA_PQ_ALGORITHM_HASH_LADDER_1) {
+    throw new Error(`unsupported pqAlgorithm ${algorithm}; MinervaPQTxV1 accepts 1 (ML-DSA-65) and 2 (MHL-1, from the minervaHashLadder fork)`);
   }
   return algorithm;
 }
@@ -270,13 +288,21 @@ function normalizeMinervaPQTxV1(tx: MinervaPQTxV1Unsigned | MinervaPQTxV1Signed)
   assertUint64(gas, "gas");
 
   const factorySalt = assertHexBytes(tx.factorySalt ?? MINERVA_ZERO_HASH, "factorySalt", 32);
-  const pqPublicKey = assertHexBytes(tx.pqPublicKey, "pqPublicKey", ML_DSA_65_PUBLIC_KEY_BYTES);
+  const pqAlgorithm = normalizePQAlgorithm(tx.pqAlgorithm);
+  const hashLadder = pqAlgorithm === MINERVA_PQ_ALGORITHM_HASH_LADDER_1;
+  const pqPublicKey = assertHexBytes(
+    tx.pqPublicKey,
+    "pqPublicKey",
+    hashLadder ? MHL1_ACCOUNT_KEY_BYTES : ML_DSA_65_PUBLIC_KEY_BYTES,
+  );
   const policyVersion = normalizePolicyVersion(tx.policyVersion);
   // Policy version 0: the initial key still controls the account, so the address
-  // is CREATE2(publicKey, salt). After a rotation the key no longer derives the
-  // address and the caller must name the account explicitly; the node checks
-  // the AccountControlRegistry record.
-  const derived = deriveMinervaPQAccountAddress(pqPublicKey, factorySalt);
+  // is CREATE2(publicKey, salt) from the algorithm's factory. After a rotation the
+  // key no longer derives the address and the caller must name the account
+  // explicitly; the node checks the AccountControlRegistry record.
+  const derived = hashLadder
+    ? deriveMinervaHashLadderAccountAddress(pqPublicKey, factorySalt)
+    : deriveMinervaPQAccountAddress(pqPublicKey, factorySalt);
   let account: Hex;
   if (policyVersion === 0) {
     if (tx.account && getAddress(tx.account) !== derived) {
@@ -306,7 +332,7 @@ function normalizeMinervaPQTxV1(tx: MinervaPQTxV1Unsigned | MinervaPQTxV1Signed)
   };
 
   if ("pqSignature" in tx && tx.pqSignature !== undefined) {
-    normalized.pqSignature = assertHexBytes(tx.pqSignature, "pqSignature", ML_DSA_65_SIGNATURE_BYTES);
+    normalized.pqSignature = assertHexBytes(tx.pqSignature, "pqSignature", hashLadder ? MHL1_SIGNATURE_BYTES : ML_DSA_65_SIGNATURE_BYTES);
   }
 
   return normalized;
@@ -319,6 +345,43 @@ function minervaPQContextHex(context: string): Hex {
 /** The account control commitment the node compares against: keccak256(publicKey). */
 export function controlCommitment(publicKey: Hex): Hex {
   return keccak256(assertHexBytes(publicKey, "pqPublicKey", ML_DSA_65_PUBLIC_KEY_BYTES));
+}
+
+/** Size of an algorithm-2 account key: the 64-byte MHL-1 public key and its startNonce (uint64 BE). */
+export const MHL1_ACCOUNT_KEY_BYTES = MHL1_PUBLIC_KEY_BYTES + 8;
+
+/**
+ * The algorithm-2 account key for an MHL-1 seed. startNonce is 0 for a new account's
+ * initial key, and the rotation transaction's nonce plus one for a key installed by
+ * rotateNative. The node requires leaf = nonce - startNonce, so a startNonce above the
+ * account's next nonce makes the key unusable.
+ */
+export function mhl1AccountKey(seed: Hex | Uint8Array, startNonce: MinervaPQNumberish = 0): Hex {
+  const start = quantityToBigInt(startNonce, "startNonce");
+  assertUint64(start, "startNonce");
+  const { publicKey } = generateMHL1KeyPair(seed);
+  return concatHex([publicKey, numberToHex(start, { size: 8 })]);
+}
+
+/** startNonce of an algorithm-2 account key. */
+export function mhl1KeyStartNonce(accountKey: Hex): bigint {
+  const key = assertHexBytes(accountKey, "pqPublicKey", MHL1_ACCOUNT_KEY_BYTES);
+  return BigInt(`0x${key.slice(2 + MHL1_PUBLIC_KEY_BYTES * 2)}`);
+}
+
+/** Counterfactual address of a hash-ladder account (factory 0x…0206). */
+export function deriveMinervaHashLadderAccountAddress(accountKey: Hex, factorySalt: Hex = MINERVA_ZERO_HASH): Hex {
+  const key = assertHexBytes(accountKey, "pqPublicKey", MHL1_ACCOUNT_KEY_BYTES);
+  const salt = assertHexBytes(factorySalt, "factorySalt", 32);
+  const constructorArgs = encodeAbiParameters(
+    [{ type: "bytes" }, { type: "address" }, { type: "address" }],
+    [key, MINERVA_SECURITY_MODE_REGISTRY, MINERVA_ACCOUNT_READINESS_REGISTRY],
+  );
+  const initCodeHash = keccak256(concatHex([MINERVA_HASH_LADDER_ACCOUNT_CREATION_CODE, constructorArgs]));
+  const digest = keccak256(
+    concatHex([`0xff${MINERVA_HASH_LADDER_ACCOUNT_FACTORY.slice(2)}${salt.slice(2)}${initCodeHash.slice(2)}`]),
+  );
+  return getAddress(`0x${digest.slice(-40)}`) as Hex;
 }
 
 export function deriveMinervaPQAccountAddress(publicKey: Hex, factorySalt: Hex = MINERVA_ZERO_HASH): Hex {
@@ -391,8 +454,22 @@ export function serializeMinervaPQTxV1(tx: MinervaPQTxV1Signed): Hex {
 export function signMinervaPQTxV1(tx: MinervaPQTxV1SignRequest): MinervaPQTxV1SignResult {
   const normalized = normalizeMinervaPQTxV1(tx);
   const signingHash = hashNormalizedMinervaPQTxV1(normalized);
-  const signature = signMLDSA65(signingHash, tx.pqPrivateKey, { context: MINERVA_PQ_TX_CONTEXT });
-  const { pqPrivateKey: _pqPrivateKey, ...unsignedTx } = tx;
+  let signature: Hex;
+  if (normalized.pqAlgorithm === MINERVA_PQ_ALGORITHM_HASH_LADDER_1) {
+    if (!tx.mhl1Seed) throw new Error("mhl1Seed is required for pqAlgorithm 2");
+    const start = mhl1KeyStartNonce(normalized.pqPublicKey);
+    if (normalized.nonce < start) throw new Error(`nonce ${normalized.nonce} is below the key's startNonce ${start}`);
+    const leaf = normalized.nonce - start;
+    if (leaf >= BigInt(MHL1_CAPACITY)) throw new Error(`key exhausted: leaf ${leaf} exceeds ${MHL1_CAPACITY - 1}; rotate to a new key`);
+    if (generateMHL1KeyPair(tx.mhl1Seed).publicKey.toLowerCase() !== normalized.pqPublicKey.slice(0, 2 + MHL1_PUBLIC_KEY_BYTES * 2).toLowerCase()) {
+      throw new Error("mhl1Seed does not match pqPublicKey");
+    }
+    signature = signMHL1(signingHash, tx.mhl1Seed, Number(leaf), { context: MINERVA_PQ_TX_CONTEXT });
+  } else {
+    if (!tx.pqPrivateKey) throw new Error("pqPrivateKey is required for pqAlgorithm 1");
+    signature = signMLDSA65(signingHash, tx.pqPrivateKey, { context: MINERVA_PQ_TX_CONTEXT });
+  }
+  const { pqPrivateKey: _pqPrivateKey, mhl1Seed: _mhl1Seed, ...unsignedTx } = tx;
   const transaction: MinervaPQTxV1Signed = {
     ...unsignedTx,
     account: normalized.account,

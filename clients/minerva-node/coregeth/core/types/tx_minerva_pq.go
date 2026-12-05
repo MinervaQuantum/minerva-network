@@ -13,6 +13,7 @@ import (
 	"math/big"
 
 	"github.com/ethereum/go-ethereum/common"
+	"github.com/ethereum/go-ethereum/crypto/hashladder"
 	"github.com/ethereum/go-ethereum/rlp"
 )
 
@@ -26,9 +27,18 @@ const MinervaPQTxDefaultContext = MinervaPQTxContext
 
 // Signature algorithm identifiers carried in MinervaPQTx.PQAlgorithm.
 const (
-	// MinervaPQAlgorithmMLDSA65 is ML-DSA-65 (FIPS 204), the only algorithm
-	// accepted by MinervaPQTxV1. Reserved: 2 = ML-DSA-87, 3 = SLH-DSA-SHA2-128s.
+	// MinervaPQAlgorithmMLDSA65 is ML-DSA-65 (FIPS 204).
 	MinervaPQAlgorithmMLDSA65 uint8 = 1
+	// MinervaPQAlgorithmHashLadder1 is MHL-1 (crypto/hashladder), admitted from the
+	// minervaHashLadder fork. See docs/architecture/hash-ladder-accounts.md.
+	MinervaPQAlgorithmHashLadder1 uint8 = 2
+)
+
+// MHL-1 account key and signature sizes in a MinervaPQTxV1. The key is the 64-byte
+// MHL-1 public key followed by the key's startNonce (uint64, big-endian).
+const (
+	HashLadderKeySize       = hashladder.PublicKeySize + 8
+	HashLadderSignatureSize = hashladder.SignatureSize
 )
 
 // ML-DSA-65 fixed sizes (FIPS 204).

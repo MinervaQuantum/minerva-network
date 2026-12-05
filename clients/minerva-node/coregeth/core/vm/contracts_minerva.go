@@ -16,6 +16,7 @@ import (
 	"github.com/cloudflare/circl/sign/mldsa/mldsa65"
 	"github.com/ethereum/go-ethereum/common"
 	"github.com/ethereum/go-ethereum/core/types"
+	"github.com/ethereum/go-ethereum/crypto/hashladder"
 	"github.com/ethereum/go-ethereum/params/types/ctypes"
 )
 
@@ -42,7 +43,6 @@ const (
 // Minerva reserves 0x...4D00-0x...4DFF for its precompiles; 0x...0100 is left to
 // RIP-7212 / EIP-7951 P256VERIFY.
 var MinervaMLDSA65PrecompileAddress = common.HexToAddress("0x0000000000000000000000000000000000004D00")
-
 
 // MinervaTxContextPrecompileAddress is MINERVA_TX_CONTEXT: it returns the
 // authorization of the MinervaPQTxV1 being executed, so an account contract
@@ -207,4 +207,46 @@ func encodeMrvBool(value bool) []byte {
 		out[mrvABIWordSize-1] = 1
 	}
 	return out
+}
+
+// MinervaHashLadderPrecompileAddress is MHL-1 verify (0x…4D02), active from the
+// minervaHashLadder fork. Same ABI as the ML-DSA-65 verifier:
+//
+//	abi.encode(bytes publicKey, bytes message, bytes context, bytes signature) -> abi.encode(bool)
+//
+// publicKey is the 64-byte MHL-1 public key, or the 72-byte account key (the
+// trailing startNonce is ignored: contracts track leaf use themselves).
+var MinervaHashLadderPrecompileAddress = common.HexToAddress("0x0000000000000000000000000000000000004D02")
+
+// MinervaHashLadderVerifyGas is the fixed gas for one MHL-1 verification (about
+// 2,050 keccak256 calls, priced well above their EVM cost).
+const MinervaHashLadderVerifyGas uint64 = 60000
+
+// IsMinervaHashLadderPrecompileEnabled reports whether MHL-1 verify is active at bn.
+func IsMinervaHashLadderPrecompileEnabled(config ctypes.ChainConfigurator, bn *big.Int) bool {
+	if config == nil {
+		return false
+	}
+	return config.IsEnabled(config.GetMinervaHashLadderTransition, bn)
+}
+
+type mrvHashLadderVerify struct{}
+
+func (c *mrvHashLadderVerify) RequiredGas(input []byte) uint64 {
+	return MinervaHashLadderVerifyGas
+}
+
+func (c *mrvHashLadderVerify) Run(input []byte) ([]byte, error) {
+	publicKey, message, context, signature, err := decodeMrvMLDSA65Input(input)
+	if err != nil {
+		return encodeMrvBool(false), nil
+	}
+	switch len(publicKey) {
+	case hashladder.PublicKeySize:
+	case hashladder.PublicKeySize + 8:
+		publicKey = publicKey[:hashladder.PublicKeySize]
+	default:
+		return encodeMrvBool(false), nil
+	}
+	return encodeMrvBool(hashladder.Verify(publicKey, message, context, signature)), nil
 }

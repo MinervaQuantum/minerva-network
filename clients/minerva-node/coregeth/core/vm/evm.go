@@ -499,8 +499,10 @@ func (evm *EVM) create(caller ContractRef, codeAndHash *codeAndHash, gas uint64,
 	// deploy itself, paying its own gas, at any point in its life.
 	contractHash := evm.StateDB.GetCodeHash(address)
 	existingNonce := evm.StateDB.GetNonce(address)
-	minervaFactoryCreate := typ == CREATE2 && caller.Address() == types.MinervaSystemAccountFactory &&
-		evm.ChainConfig().IsEnabled(evm.chainConfig.GetMinervaAccountControlTransition, evm.Context.BlockNumber)
+	minervaFactoryCreate := typ == CREATE2 && ((caller.Address() == types.MinervaSystemAccountFactory &&
+		evm.ChainConfig().IsEnabled(evm.chainConfig.GetMinervaAccountControlTransition, evm.Context.BlockNumber)) ||
+		(caller.Address() == types.MinervaSystemHashLadderAccountFactory &&
+			evm.ChainConfig().IsEnabled(evm.chainConfig.GetMinervaHashLadderTransition, evm.Context.BlockNumber)))
 	if (existingNonce != 0 && !minervaFactoryCreate) || (contractHash != (common.Hash{}) && contractHash != types.EmptyCodeHash) {
 		return nil, common.Address{}, 0, ErrContractAddressCollision
 	}

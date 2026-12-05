@@ -359,6 +359,12 @@ func MinervaPQAccountAddress(publicKey []byte, factorySalt common.Hash) common.A
 	return minervaAccountCreate2Address(publicKey, factorySalt)
 }
 
+// MinervaHashLadderAccountAddress returns the counterfactual address of a hash-ladder
+// account (algorithm 2): CREATE2 from the hash-ladder factory with its account code.
+func MinervaHashLadderAccountAddress(publicKey []byte, factorySalt common.Hash) common.Address {
+	return minervaCreate2Address(MinervaSystemHashLadderAccountFactory, minervaHashLadderAccountCreationCode, publicKey, factorySalt)
+}
+
 // MinervaPQSigningHash returns the ML-DSA signing hash for a Minerva-native
 // transaction.
 func (tx *Transaction) MinervaPQSigningHash() (common.Hash, bool) {

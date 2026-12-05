@@ -1443,6 +1443,15 @@ func (c *CoreGethChainConfig) SetMinervaAccountControlTransition(n *uint64) erro
 	return nil
 }
 
+func (c *CoreGethChainConfig) GetMinervaHashLadderTransition() *uint64 {
+	return bigNewU64(c.MinervaHashLadderFBlock)
+}
+
+func (c *CoreGethChainConfig) SetMinervaHashLadderTransition(n *uint64) error {
+	c.MinervaHashLadderFBlock = setBig(c.MinervaHashLadderFBlock, n)
+	return nil
+}
+
 func (c *CoreGethChainConfig) GetMinervaEmissionTransition() *uint64 {
 	return bigNewU64(c.MinervaEmissionFBlock)
 }

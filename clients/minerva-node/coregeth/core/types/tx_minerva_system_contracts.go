@@ -12,25 +12,40 @@ var (
 	minervaSystemAccountReadinessRegistry = common.HexToAddress(minervaSystemAccountReadinessRegistryHex)
 	minervaSystemAccountFactory           = common.HexToAddress(minervaSystemAccountFactoryHex)
 	minervaAccountCreationCode            = common.FromHex(minervaAccountCreationCodeHex)
+
+	minervaHashLadderAccountCreationCode = common.FromHex(minervaHashLadderAccountCreationCodeHex)
+	// MinervaHashLadderAccountFactoryRuntime is the code the minervaHashLadder fork
+	// installs at MinervaSystemHashLadderAccountFactory.
+	MinervaHashLadderAccountFactoryRuntime = common.FromHex(minervaHashLadderAccountFactoryRuntimeHex)
 )
 
+// MinervaSystemHashLadderAccountFactory is the hash-ladder account factory (0x…0206),
+// installed by the minervaHashLadder fork.
+var MinervaSystemHashLadderAccountFactory = common.HexToAddress(minervaHashLadderAccountFactoryHex)
+
 func minervaAccountCreate2Address(publicKey []byte, factorySalt common.Hash) common.Address {
-	initCode := minervaAccountInitCode(publicKey)
+	return minervaCreate2Address(minervaSystemAccountFactory, minervaAccountCreationCode, publicKey, factorySalt)
+}
+
+// minervaCreate2Address is the CREATE2 address of an account deployed by factory with
+// creationCode and constructor (bytes publicKey, securityModeRegistry, readinessRegistry).
+func minervaCreate2Address(factory common.Address, creationCode []byte, publicKey []byte, factorySalt common.Hash) common.Address {
+	initCode := minervaAccountInitCode(creationCode, publicKey)
 	initCodeHash := crypto.Keccak256Hash(initCode)
 	digest := crypto.Keccak256Hash(
 		[]byte{0xff},
-		minervaSystemAccountFactory.Bytes(),
+		factory.Bytes(),
 		factorySalt.Bytes(),
 		initCodeHash.Bytes(),
 	)
 	return common.BytesToAddress(digest[12:])
 }
 
-func minervaAccountInitCode(publicKey []byte) []byte {
+func minervaAccountInitCode(creationCode []byte, publicKey []byte) []byte {
 	paddedPublicKeyLength := (len(publicKey) + 31) &^ 31
 	constructorLength := 32*4 + paddedPublicKeyLength
-	initCode := make([]byte, 0, len(minervaAccountCreationCode)+constructorLength)
-	initCode = append(initCode, minervaAccountCreationCode...)
+	initCode := make([]byte, 0, len(creationCode)+constructorLength)
+	initCode = append(initCode, creationCode...)
 
 	args := make([]byte, constructorLength)
 	minervaPutUint256Word(args[0:32], 32*3)

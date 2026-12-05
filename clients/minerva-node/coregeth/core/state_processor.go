@@ -74,6 +74,7 @@ func (p *StateProcessor) Process(block *types.Block, statedb *state.StateDB, cfg
 			mutations.ApplyDAOHardFork(statedb)
 		}
 	}
+	ApplyMinervaHashLadderFork(p.config, block.NumberU64(), statedb)
 	var (
 		context = NewEVMBlockContext(header, p.bc, nil)
 		vmenv   = vm.NewEVM(context, vm.TxContext{}, statedb, p.config, cfg)

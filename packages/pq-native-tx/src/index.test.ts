@@ -60,7 +60,9 @@ assert.notEqual(
   hashMinervaPQTxV1(fixture),
 );
 
-assert.throws(() => hashMinervaPQTxV1({ ...fixture, pqAlgorithm: 2 }), /unsupported pqAlgorithm/);
+// Algorithm 2 is MHL-1 (minervaHashLadder fork); ids beyond it stay unsupported.
+assert.throws(() => hashMinervaPQTxV1({ ...fixture, pqAlgorithm: 3 }), /unsupported pqAlgorithm/);
+assert.throws(() => hashMinervaPQTxV1({ ...fixture, pqAlgorithm: 2 }), /pqPublicKey must be 72 bytes/);
 // After a rotation the key no longer derives the address: the account must be explicit.
 assert.throws(() => hashMinervaPQTxV1({ ...fixture, policyVersion: 1 }), /account is required/);
 const rotated = signMinervaPQTxV1({ ...fixture, policyVersion: 1, account: target, pqPrivateKey: keypair.privateKey });

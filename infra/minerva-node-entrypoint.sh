@@ -15,9 +15,11 @@ if [[ -n "${MINERVA_GENESIS_HASH:-}" ]]; then
     exit 1
   fi
 fi
-if [[ ! -d "$DATADIR/geth/chaindata" ]]; then
-  minerva-geth --datadir "$DATADIR" init "$GENESIS"
-fi
+# Run init on every start. On a new data directory it writes the genesis; on an existing
+# one it stores the chain config from /genesis.json, which is how a scheduled network
+# upgrade (a fork block added to genesis.json) reaches a running node. The genesis hash
+# is unaffected, and init refuses a config that conflicts with the chain already stored.
+minerva-geth --datadir "$DATADIR" init "$GENESIS"
 
 args=(
   --datadir "$DATADIR"

@@ -1849,7 +1849,7 @@ type NetworkInfoResult struct {
 }
 
 // MinervaForkNames are the keys of NetworkInfoResult.Forks, in activation order.
-var MinervaForkNames = []string{"minervaNativeOnly", "minervaMLDSA65Precompile", "minervaAccountControl", "minervaEmission"}
+var MinervaForkNames = []string{"minervaNativeOnly", "minervaMLDSA65Precompile", "minervaAccountControl", "minervaEmission", "minervaHashLadder"}
 
 // NetworkInfo returns the Minerva identity of this node's chain.
 func (s *MinervaTransactionAPI) NetworkInfo(ctx context.Context) (*NetworkInfoResult, error) {
@@ -1865,6 +1865,7 @@ func (s *MinervaTransactionAPI) NetworkInfo(ctx context.Context) (*NetworkInfoRe
 		"minervaMLDSA65Precompile": config.GetMinervaMLDSA65PrecompileTransition,
 		"minervaAccountControl":    config.GetMinervaAccountControlTransition,
 		"minervaEmission":          config.GetMinervaEmissionTransition,
+		"minervaHashLadder":        config.GetMinervaHashLadderTransition,
 	}
 	forks := make(map[string]*hexutil.Uint64, len(getters))
 	active := make(map[string]bool, len(getters))

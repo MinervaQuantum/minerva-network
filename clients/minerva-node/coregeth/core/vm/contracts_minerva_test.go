@@ -9,6 +9,8 @@ import (
 
 	"github.com/cloudflare/circl/sign/mldsa/mldsa65"
 	"github.com/ethereum/go-ethereum/common"
+	"github.com/ethereum/go-ethereum/crypto"
+	"github.com/ethereum/go-ethereum/crypto/hashladder"
 	"github.com/ethereum/go-ethereum/params/types/coregeth"
 )
 
@@ -101,4 +103,39 @@ func encodeMrvBytes(value []byte) []byte {
 
 func writeMrvUint256(word []byte, value int) {
 	binary.BigEndian.PutUint64(word[24:], uint64(value))
+}
+
+func TestMinervaHashLadderPrecompile(t *testing.T) {
+	seed := crypto.Keccak256([]byte("mhl1 precompile test"))
+	pk, err := hashladder.GenerateKey(seed)
+	if err != nil {
+		t.Fatalf("GenerateKey: %v", err)
+	}
+	message, context := []byte("hello minerva"), []byte("MINERVA_TEST")
+	sig, err := hashladder.Sign(seed, 300, message, context)
+	if err != nil {
+		t.Fatalf("Sign: %v", err)
+	}
+	p := &mrvHashLadderVerify{}
+	if got := p.RequiredGas(nil); got != MinervaHashLadderVerifyGas {
+		t.Fatalf("gas %d", got)
+	}
+	accountKey := append(append([]byte{}, pk...), 0, 0, 0, 0, 0, 0, 0, 9)
+	for name, key := range map[string][]byte{"64-byte key": pk, "72-byte account key": accountKey} {
+		out, err := p.Run(encodeMrvFourBytesArgs(key, message, context, sig))
+		if err != nil || !bytes.Equal(out, encodeMrvBool(true)) {
+			t.Fatalf("%s: valid signature rejected: %x %v", name, out, err)
+		}
+	}
+	tampered := append([]byte{}, sig...)
+	tampered[100] ^= 1
+	if out, _ := p.Run(encodeMrvFourBytesArgs(pk, message, context, tampered)); !bytes.Equal(out, encodeMrvBool(false)) {
+		t.Fatal("tampered signature accepted")
+	}
+	if out, _ := p.Run([]byte{1, 2, 3}); !bytes.Equal(out, encodeMrvBool(false)) {
+		t.Fatal("malformed input did not return false")
+	}
+	if out, _ := p.Run(encodeMrvFourBytesArgs(pk[:63], message, context, sig)); !bytes.Equal(out, encodeMrvBool(false)) {
+		t.Fatal("short key did not return false")
+	}
 }

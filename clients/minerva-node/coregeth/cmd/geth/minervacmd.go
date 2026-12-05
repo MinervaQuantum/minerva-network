@@ -163,6 +163,10 @@ type doctorFacts struct {
 
 var minervaDoctorForks = []string{"minervaNativeOnly", "minervaMLDSA65Precompile", "minervaAccountControl", "minervaEmission"}
 
+// minervaDoctorOptionalForks are network upgrades after genesis. A chain need not
+// schedule them, but when either the node or the genesis file does, the two must agree.
+var minervaDoctorOptionalForks = []string{"minervaHashLadder"}
+
 func minervaDoctor(ctx *cli.Context) error {
 	facts := gatherDoctorFacts(ctx)
 	checks := evaluateMinervaDoctor(facts)
@@ -287,6 +291,7 @@ func readDoctorGenesis(path string) (common.Hash, *big.Int, map[string]*uint64, 
 		"minervaMLDSA65Precompile": genesis.Config.GetMinervaMLDSA65PrecompileTransition(),
 		"minervaAccountControl":    genesis.Config.GetMinervaAccountControlTransition(),
 		"minervaEmission":          genesis.Config.GetMinervaEmissionTransition(),
+		"minervaHashLadder":        genesis.Config.GetMinervaHashLadderTransition(),
 	}
 	return core.GenesisToBlock(genesis, nil).Hash(), genesis.Config.GetChainID(), forks, nil
 }
@@ -370,9 +375,18 @@ func evaluateMinervaDoctor(f doctorFacts) []doctorCheck {
 		default:
 			add(doctorPass, "forks", "native-only, ML-DSA-65 precompile, account control and emission rules active")
 		}
+		for _, name := range minervaDoctorOptionalForks {
+			if at := f.NetworkInfo.Forks[name]; at != nil {
+				state := "scheduled"
+				if f.NetworkInfo.ActiveAtNext[name] {
+					state = "active"
+				}
+				add(doctorInfo, "upgrade", "%s %s at block %d", name, state, uint64(*at))
+			}
+		}
 		if f.FileForks != nil {
 			var diffs []string
-			for _, name := range minervaDoctorForks {
+			for _, name := range append(append([]string{}, minervaDoctorForks...), minervaDoctorOptionalForks...) {
 				node, file := f.NetworkInfo.Forks[name], f.FileForks[name]
 				switch {
 				case (node == nil) != (file == nil):

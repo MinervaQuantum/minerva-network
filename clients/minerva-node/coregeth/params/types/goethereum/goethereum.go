@@ -89,6 +89,7 @@ type ChainConfig struct {
 	MinervaNativeOnlyBlock        *big.Int `json:"minervaNativeOnlyBlock,omitempty"`
 	MinervaMLDSA65PrecompileBlock *big.Int `json:"minervaMLDSA65PrecompileBlock,omitempty"`
 	MinervaAccountControlBlock    *big.Int `json:"minervaAccountControlBlock,omitempty"`
+	MinervaHashLadderBlock        *big.Int `json:"minervaHashLadderBlock,omitempty"`
 	MinervaEmissionBlock          *big.Int `json:"minervaEmissionBlock,omitempty"`
 
 	// Various consensus engines

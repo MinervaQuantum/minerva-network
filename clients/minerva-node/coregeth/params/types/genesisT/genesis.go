@@ -1179,6 +1179,14 @@ func (g *Genesis) SetMinervaAccountControlTransition(n *uint64) error {
 	return g.Config.SetMinervaAccountControlTransition(n)
 }
 
+func (g *Genesis) GetMinervaHashLadderTransition() *uint64 {
+	return g.Config.GetMinervaHashLadderTransition()
+}
+
+func (g *Genesis) SetMinervaHashLadderTransition(n *uint64) error {
+	return g.Config.SetMinervaHashLadderTransition(n)
+}
+
 func (g *Genesis) GetMinervaEmissionTransition() *uint64 {
 	return g.Config.GetMinervaEmissionTransition()
 }

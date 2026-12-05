@@ -344,6 +344,7 @@ func GenerateChain(config ctypes.ChainConfigurator, parent *types.Block, engine 
 		if generic.AsGenericCC(config).DAOSupport() && config.GetEthashEIP779Transition() != nil && *config.GetEthashEIP779Transition() == b.header.Number.Uint64() {
 			mutations.ApplyDAOHardFork(statedb)
 		}
+		ApplyMinervaHashLadderFork(config, b.header.Number.Uint64(), statedb)
 		// Execute any user modifications to the block
 		if gen != nil {
 			gen(i, b)

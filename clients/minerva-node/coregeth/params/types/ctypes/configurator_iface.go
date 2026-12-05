@@ -280,6 +280,10 @@ type ProtocolSpecifier interface {
 	// GetMinervaAccountControlTransition makes deployed accounts' control records a consensus check for native transactions.
 	GetMinervaAccountControlTransition() *uint64
 	SetMinervaAccountControlTransition(n *uint64) error
+	// GetMinervaHashLadderTransition admits MHL-1 (algorithm 2) hash-ladder keys for native transactions,
+	// binds their one-time leaf index to the account nonce, and installs the hash-ladder account system contracts.
+	GetMinervaHashLadderTransition() *uint64
+	SetMinervaHashLadderTransition(n *uint64) error
 	// GetMinervaEmissionTransition pays the configured block reward schedule with no uncle rewards.
 	GetMinervaEmissionTransition() *uint64
 	SetMinervaEmissionTransition(n *uint64) error

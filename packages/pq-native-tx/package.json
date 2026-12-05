@@ -40,14 +40,17 @@
   "scripts": {
     "build": "tsc -p tsconfig.build.json",
     "typecheck": "tsc -p tsconfig.json --noEmit",
-    "test": "tsx src/index.test.ts",
+    "test": "tsx src/index.test.ts && tsx src/mhl1.test.ts",
+    "mhl1:vectors": "tsx scripts/mhl1-vectors.ts",
     "testnet:rotate-faucet": "tsx scripts/rotate-testnet-faucet.ts",
     "devnet:rotation-smoke": "tsx scripts/pq-rotation-smoke.ts",
     "devnet:device-key-smoke": "tsx scripts/pq-device-key-smoke.ts",
     "release:pq": "tsx scripts/release-sign.ts",
-    "devnet:migration-smoke": "tsx scripts/migration-claim-smoke.ts"
+    "devnet:migration-smoke": "tsx scripts/migration-claim-smoke.ts",
+    "devnet:hash-ladder-smoke": "tsx scripts/hash-ladder-devnet-smoke.ts"
   },
   "dependencies": {
+    "@noble/hashes": "^2.2.0",
     "@noble/post-quantum": "^0.6.1",
     "viem": "^2.38.5"
   },

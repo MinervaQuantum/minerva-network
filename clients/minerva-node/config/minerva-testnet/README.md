@@ -37,3 +37,14 @@ first node with `MINERVA_NETWORK=minerva-testnet`.
 
 Join as a peer: start a node from this `genesis.json` with `--networkid 77138 --bootnodes "enode://4137d64994dc7bc3d4cb86df2cfe7958ee8c55d004dc716594301b82b237734c0ed34a77853274884753f24bac653dec9232f01ad8789f14eaed8c826961fe16@148.113.213.71:30303"`.
 
+
+## Scheduled network upgrades
+
+| Fork | Block | What it does |
+|---|---|---|
+| `minervaHashLadderFBlock` | 307,000 (about 2026-12-07, at 13 s per block) | Hash-ladder accounts: native transactions may use algorithm 2 (MHL-1), the hash-ladder account factory appears at `0x…0206`, and MHL-1 verify at `0x…4D02`. See `docs/architecture/hash-ladder-accounts.md`. |
+
+A fork block changes the chain config, not the genesis hash. To follow it, run a node image built
+from this tree with the updated `genesis.json`; the container entrypoint runs `init` on every start,
+which stores the new config on an existing data directory. A node that has not upgraded by the fork
+block stops following the testnet at the first block that uses the new rules.

@@ -1173,6 +1173,7 @@ func (w *worker) prepareWork(genParams *generateParams) (*environment, error) {
 			mutations.ApplyDAOHardFork(env.state)
 		}
 	}
+	core.ApplyMinervaHashLadderFork(w.chainConfig, header.Number.Uint64(), env.state)
 	// Accumulate the uncles for the sealing work only if it's allowed.
 	if !genParams.noUncle {
 		commitUncles := func(blocks map[common.Hash]*types.Block) {
