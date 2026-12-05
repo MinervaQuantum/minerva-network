@@ -54,6 +54,16 @@ Types: `0` WOTS_HASH (chain steps), `1` WOTS_PK (public-key compression), `2` TR
 4. Layer 1: tree 0, keypair `k1 = idx >> 8`. WOTS sign `r0` directly (no Hmsg; `r0` is already 32 bytes). Auth path of `k1` (8 nodes).
 5. Signature `= idx (4 bytes BE) ‖ wots0 (67×32) ‖ auth0 (8×32) ‖ wots1 (67×32) ‖ auth1 (8×32)` = 4,804 bytes.
 
+### Design note: the message hash is not randomized
+
+XMSS (RFC 8391) hashes the message as `H_msg(r ‖ root ‖ idx ‖ M)`, where `r` is a fresh per-signature value derived from a secret PRF key. MHL-1 uses `Hmsg(ctx, PKseed, root, M)`: no randomizer and no leaf index.
+
+Consequence: the security of the digest rests on the collision resistance of keccak256 (about 2^128 classically) instead of the weaker requirement that randomized hashing gives (target collision resistance). To exploit it, an attacker needs two messages with the same `Hmsg` digest under the victim's key and must get the victim to sign one of them, which means finding a keccak256 collision in the 32-byte transaction signing hash first. That is the same assumption Ethereum makes for transaction hashes, and MHL-1 already depends on keccak256 for every other hash it computes.
+
+Why it is acceptable here: every MHL-1 message is a transaction signing hash built by the signer's own wallet, the leaf is fixed by the nonce rule rather than chosen per message, and `PKseed`, `root` and the context separate one key's digests from every other key's. Leaving the index out is safe for the same reason: a signature on leaf `i` only verifies against the WOTS key at leaf `i`, and consensus fixes `i` from the nonce.
+
+A future revision (MHL-2) could add `r` and `idx` to the digest, at the cost of 32 more signature bytes and a new algorithm id. MHL-1 keeps the simpler digest; its parameters and code are recorded above and cross-checked between the Go and TypeScript implementations.
+
 ### Verifying
 
 1. Parse; reject wrong length or `idx ≥ 65,536`.

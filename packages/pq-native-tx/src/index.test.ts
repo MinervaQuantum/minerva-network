@@ -7,6 +7,7 @@ import {
   deriveMinervaPQAccountAddress,
   generateMLDSA65KeyPair,
   hashMinervaPQTxV1,
+  serializeMinervaPQTxV1,
   signMLDSA65,
   signMinervaPQTxV1,
   verifyMLDSA65,
@@ -49,7 +50,21 @@ const signed = signMinervaPQTxV1({ ...fixture, pqPrivateKey: keypair.privateKey 
 assert.equal(signed.signingHash, "0x10b34874997b4d0669d38d20ecde26ef7063df790cb21afb1d223c7b3d2f54d5");
 assert.equal(signed.rawTransaction.startsWith(MINERVA_PQ_TX_TYPE_HEX), true);
 assert.equal((signed.rawTransaction.length - 2) / 2, 5421);
-assert.equal(keccak256(signed.rawTransaction), "0x8b8a635ee43a178cbd7ef9c81987ead488669e7a8b1a0e49bffcc0f918e5c2ee");
+// Signing is hedged (FIPS 204): the signature bytes differ on every call, so the raw
+// transaction is checked structurally rather than by a fixed hash.
+assert.equal(verifyMLDSA65(signed.signature, signed.signingHash, keypair.publicKey), true, "transaction signature verifies");
+assert.equal(serializeMinervaPQTxV1(signed.transaction), signed.rawTransaction, "re-serialization is stable");
+{
+  const again = signMinervaPQTxV1({ ...fixture, pqPrivateKey: keypair.privateKey });
+  assert.equal(again.signingHash, signed.signingHash);
+  assert.notEqual(again.signature, signed.signature, "hedged signing: a second signature differs");
+  assert.equal(verifyMLDSA65(again.signature, again.signingHash, keypair.publicKey), true);
+  const msg = "0x1234" as Hex;
+  const d1 = signMLDSA65(msg, keypair.privateKey, { deterministic: true });
+  const d2 = signMLDSA65(msg, keypair.privateKey, { deterministic: true });
+  assert.equal(d1, d2, "deterministic: true still reproduces, for test vectors");
+  assert.notEqual(signMLDSA65(msg, keypair.privateKey), signMLDSA65(msg, keypair.privateKey), "default is hedged");
+}
 assert.equal((signed.signature.length - 2) / 2, 3309);
 assert.equal(signed.transaction.pqAlgorithm, 1);
 assert.equal(signed.transaction.policyVersion, 0);

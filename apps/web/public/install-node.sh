@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Minerva mainnet node installer.
 #
-# One command from a fresh Ubuntu, Debian, Fedora or RHEL-family server to a running, verified
+# One command from a fresh Ubuntu, Debian, Fedora, RHEL-family or Arch server to a running, verified
 # mainnet peer: installs git, curl and Docker, opens the peer port in ufw or firewalld, builds
 # minerva-geth from source, checks the genesis hash and starts the node under Docker with
 # restart-on-reboot. Safe to run again: it updates the source, rebuilds and restarts the node,
@@ -61,7 +61,8 @@ fi
 if command -v apt-get >/dev/null; then PKG=apt
 elif command -v dnf >/dev/null; then PKG=dnf
 elif command -v yum >/dev/null; then PKG=yum
-else fail "no apt-get, dnf or yum found; install git, curl and Docker by hand, then run the manual steps in the node guide"; fi
+elif command -v pacman >/dev/null; then PKG=pacman
+else fail "no apt-get, dnf, yum or pacman found; install git, curl and Docker by hand, then run the manual steps in the node guide"; fi
 
 # ---------------------------------------------------------------- packages
 say "Installing git and curl"
@@ -92,16 +93,26 @@ case $PKG in
   apt) apt-get update -qq; apt-get install -y -qq "${PKGS[@]}" >/dev/null ;;
   dnf) dnf install -y -q "${PKGS[@]}" >/dev/null ;;
   yum) yum install -y -q "${PKGS[@]}" >/dev/null ;;
+  # Arch supports only full upgrades (-Syu); a partial -Sy can break installed libraries.
+  pacman) pacman -Syu --noconfirm --needed "${PKGS[@]}" >/dev/null ;;
 esac
 
 say "Installing Docker"
-if ! command -v docker >/dev/null; then
+if [[ $PKG == pacman ]]; then
+  # get.docker.com does not support Arch; Docker and its build plugin come from the Arch repos.
+  pacman -S --noconfirm --needed docker docker-buildx >/dev/null
+elif ! command -v docker >/dev/null; then
   curl -fsSL https://get.docker.com -o /tmp/get-docker.sh
   sh /tmp/get-docker.sh >/dev/null
   rm -f /tmp/get-docker.sh
 fi
 systemctl enable --now docker >/dev/null 2>&1 || true
-docker info >/dev/null 2>&1 || fail "Docker is installed but not running; start it (systemctl start docker) and run this script again"
+if ! docker info >/dev/null 2>&1; then
+  if [[ $PKG == pacman ]]; then
+    fail "Docker is installed but not running. On Arch this usually means the kernel was just upgraded: reboot, then run this script again"
+  fi
+  fail "Docker is installed but not running; start it (systemctl start docker) and run this script again"
+fi
 if [[ -n "${SUDO_USER:-}" && "$SUDO_USER" != root ]]; then
   usermod -aG docker "$SUDO_USER" 2>/dev/null || true
 fi

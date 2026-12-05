@@ -64,7 +64,7 @@ import { encodeAbiParameters, stringToHex, keccak256 } from "viem";
 
 const kp = generateMLDSA65KeyPair(keccak256(stringToHex("minervachain.org verify-it-yourself 2026-12-05")));
 const message = stringToHex("Minerva mainnet 77139: anyone can check this signature");
-const signature = signMLDSA65(message, kp.privateKey, { context: "MINERVA_DOCS_DEMO" });
+const signature = signMLDSA65(message, kp.privateKey, { context: "MINERVA_DOCS_DEMO", deterministic: true });
 const data = encodeAbiParameters(
   [{ type: "bytes" }, { type: "bytes" }, { type: "bytes" }, { type: "bytes" }],
   [kp.publicKey, message, stringToHex("MINERVA_DOCS_DEMO"), signature],
@@ -167,7 +167,7 @@ export default function VerifyPage() {
         <div className="lg:col-span-8">
           <Code>{PRECOMPILE_COMMANDS}</Code>
           <p className="mt-4 text-[14px] text-ink-2">
-            The signed vector is public and reproducible. The key comes from a public seed and holds nothing. Regenerate it with
+            The signed vector is public and reproducible. The key comes from a public seed and holds nothing. It is signed deterministically so it reproduces byte for byte; wallets sign hedged, with fresh randomness each time. Regenerate it with
             the SDK:
           </p>
           <Code>{REGENERATE}</Code>
