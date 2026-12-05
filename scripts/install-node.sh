@@ -11,12 +11,17 @@
 #   less install-node.sh            # read it first
 #   sudo bash install-node.sh
 #
-# Options (environment variables):
+# Options go on the sudo command line, after "sudo" (sudo drops variables set before it):
+#   sudo MINERVA_MINER_ADDRESS=0x... bash install-node.sh
+#
 #   MINERVA_HOME=/opt/minerva        where source, genesis and settings live
-#   MINERVA_PUBLIC_IP=1.2.3.4        skip detection and advertise this address
+#   MINERVA_PUBLIC_IP=1.2.3.4        skip detection and advertise this IPv4 or IPv6 address
 #   MINERVA_SKIP_FIREWALL=1          do not touch ufw or firewalld
 #   MINERVA_MINER_ADDRESS=0x...      also mine, paying rewards to this Minerva Account
 #   MINERVA_MINER_THREADS=1          CPU threads to mine with
+#
+# Options are saved to MINERVA_HOME/node.env, so a plain re-run keeps the same settings; pass an
+# option again to change it, or MINERVA_MINER_ADDRESS= (empty) to stop mining.
 #
 # A node holds no keys. The only secret on this host is Docker's optional node key.
 set -euo pipefail
@@ -40,6 +45,16 @@ if [[ $EUID -ne 0 ]]; then
   command -v sudo >/dev/null || fail "run this script as root (sudo bash install-node.sh)"
   exec sudo -E bash "$0" "$@"
 fi
+
+# Settings from the previous run apply unless the same variable is given again now.
+SETTINGS="$MINERVA_HOME/node.env"
+if [[ -f "$SETTINGS" ]]; then
+  while IFS='=' read -r k v; do
+    case $k in MINERVA_PUBLIC_IP|MINERVA_SKIP_FIREWALL|MINERVA_MINER_ADDRESS|MINERVA_MINER_THREADS)
+      [[ -z "${!k+x}" ]] && printf -v "$k" '%s' "$v" ;;
+    esac
+  done < <(grep -E '^MINERVA_[A-Z_]+=[^[:space:]]*$' "$SETTINGS")
+fi
 [[ "$(uname -s)" == Linux ]] || fail "this installer supports Linux servers only"
 [[ "$(uname -m)" =~ ^(x86_64|aarch64|arm64)$ ]] || fail "unsupported CPU architecture $(uname -m)"
 
@@ -50,10 +65,33 @@ else fail "no apt-get, dnf or yum found; install git, curl and Docker by hand, t
 
 # ---------------------------------------------------------------- packages
 say "Installing git and curl"
+# Only what is missing: RHEL-family images ship curl-minimal, which conflicts with the curl package.
+PKGS=(ca-certificates)
+command -v curl >/dev/null || PKGS+=(curl)
+command -v git >/dev/null || PKGS+=(git)
+if [[ $PKG == apt ]]; then
+  export DEBIAN_FRONTEND=noninteractive
+  # A fresh cloud image runs apt-daily and unattended-upgrades right after boot and holds the apt
+  # locks for minutes. Wait for them, and give every apt-get call (including Docker's installer)
+  # a lock timeout instead of failing at once.
+  if command -v systemctl >/dev/null; then
+    for i in $(seq 1 120); do
+      systemctl is-active -q apt-daily.service apt-daily-upgrade.service 2>/dev/null || break
+      [[ $i == 1 ]] && echo "waiting for the system's first-boot package update to finish"
+      sleep 5
+    done
+  fi
+  APT_LOCK_CONF=/etc/apt/apt.conf.d/99minerva-install-lock-timeout
+  echo 'DPkg::Lock::Timeout "600";' > "$APT_LOCK_CONF"
+  trap 'rm -f "$APT_LOCK_CONF"' EXIT
+  if command -v fuser >/dev/null; then
+    for i in $(seq 1 120); do fuser /var/lib/apt/lists/lock /var/lib/dpkg/lock-frontend >/dev/null 2>&1 || break; sleep 5; done
+  fi
+fi
 case $PKG in
-  apt) export DEBIAN_FRONTEND=noninteractive; apt-get update -qq; apt-get install -y -qq ca-certificates curl git >/dev/null ;;
-  dnf) dnf install -y -q ca-certificates curl git >/dev/null ;;
-  yum) yum install -y -q ca-certificates curl git >/dev/null ;;
+  apt) apt-get update -qq; apt-get install -y -qq "${PKGS[@]}" >/dev/null ;;
+  dnf) dnf install -y -q "${PKGS[@]}" >/dev/null ;;
+  yum) yum install -y -q "${PKGS[@]}" >/dev/null ;;
 esac
 
 say "Installing Docker"
@@ -90,14 +128,16 @@ fi
 say "Fetching the node source"
 mkdir -p "$MINERVA_HOME"
 if [[ -d "$MINERVA_HOME/network/.git" ]]; then
-  git -C "$MINERVA_HOME/network" pull --ff-only -q
+  # The clone is owned by this installer: follow the published branch exactly.
+  git -C "$MINERVA_HOME/network" fetch -q origin
+  git -C "$MINERVA_HOME/network" reset -q --hard origin/main
 else
   git clone -q "$REPO" "$MINERVA_HOME/network"
 fi
 COMMIT=$(git -C "$MINERVA_HOME/network" rev-parse --short HEAD)
 
-say "Building minerva-geth from source at commit $COMMIT (this takes a few minutes)"
-docker build -q -f "$MINERVA_HOME/network/infra/Dockerfile.node" -t "$IMAGE" "$MINERVA_HOME/network" >/dev/null
+say "Building minerva-geth from source at commit $COMMIT (one to twenty minutes depending on the CPU; needs about 3 GB of RAM)"
+docker build -f "$MINERVA_HOME/network/infra/Dockerfile.node" -t "$IMAGE" "$MINERVA_HOME/network"
 
 # ---------------------------------------------------------------- genesis
 say "Fetching and checking the genesis"
@@ -107,18 +147,28 @@ GOT=$(docker run --rm -v "$MINERVA_HOME/genesis.json:/genesis.json:ro" --entrypo
 echo "genesis hash $GENESIS_HASH confirmed"
 
 # ---------------------------------------------------------------- public address
-PUBLIC_IP=${MINERVA_PUBLIC_IP:-}
-if [[ -z "$PUBLIC_IP" ]]; then
-  for u in https://api.ipify.org https://ifconfig.me/ip https://icanhazip.com; do
-    PUBLIC_IP=$(curl -fsS --max-time 5 "$u" 2>/dev/null | tr -d '[:space:]') && [[ -n "$PUBLIC_IP" ]] && break
-  done
-fi
+is_ipv4() { [[ "$1" =~ ^[0-9]+\.[0-9]+\.[0-9]+\.[0-9]+$ ]]; }
+is_ip()   { is_ipv4 "$1" || [[ "$1" =~ ^[0-9a-fA-F:]+:[0-9a-fA-F:.]*$ ]]; }
 NAT_ARGS=()
-if [[ "$PUBLIC_IP" =~ ^[0-9]+\.[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
-  NAT_ARGS=(-e "MINERVA_P2P_NAT=extip:$PUBLIC_IP")
-  echo "advertising $PUBLIC_IP to peers"
+if [[ -n "${MINERVA_PUBLIC_IP:-}" ]]; then
+  is_ip "$MINERVA_PUBLIC_IP" || fail "MINERVA_PUBLIC_IP must be an IPv4 or IPv6 address, not a hostname"
+  NAT_ARGS=(-e "MINERVA_P2P_NAT=extip:$MINERVA_PUBLIC_IP")
+  echo "advertising $MINERVA_PUBLIC_IP to peers (from MINERVA_PUBLIC_IP)"
 else
-  echo "public address not detected; leaving NAT discovery to the node"
+  # The bootnodes are IPv4, so ask for the IPv4 address explicitly: dual-stack hosts answer
+  # some of these services over IPv6 otherwise.
+  PUBLIC_IP=
+  for u in https://api.ipify.org https://ipv4.icanhazip.com https://ifconfig.me/ip https://icanhazip.com; do
+    PUBLIC_IP=$(curl -4 -fsS --max-time 5 "$u" 2>/dev/null | tr -d '[:space:]') || PUBLIC_IP=
+    is_ipv4 "$PUBLIC_IP" && break
+    PUBLIC_IP=
+  done
+  if [[ -n "$PUBLIC_IP" ]]; then
+    NAT_ARGS=(-e "MINERVA_P2P_NAT=extip:$PUBLIC_IP")
+    echo "advertising $PUBLIC_IP to peers"
+  else
+    echo "public IPv4 address not detected; set MINERVA_PUBLIC_IP=... to advertise one. Leaving NAT discovery to the node"
+  fi
 fi
 
 MINER_ARGS=()
@@ -127,6 +177,16 @@ if [[ -n "${MINERVA_MINER_ADDRESS:-}" ]]; then
   MINER_ARGS=(-e "MINERVA_MINER_ETHERBASE=$MINERVA_MINER_ADDRESS" -e "MINERVA_MINER_THREADS=${MINERVA_MINER_THREADS:-1}")
   echo "mining enabled, rewards to $MINERVA_MINER_ADDRESS"
 fi
+
+# Remember the options for the next run.
+mkdir -p "$MINERVA_HOME"
+{
+  echo "# Written by install-node.sh; a re-run reads these unless the variable is passed again."
+  for k in MINERVA_PUBLIC_IP MINERVA_SKIP_FIREWALL MINERVA_MINER_ADDRESS MINERVA_MINER_THREADS; do
+    [[ -n "${!k:-}" ]] && echo "$k=${!k}"
+  done
+} > "$SETTINGS"
+chmod 600 "$SETTINGS"
 
 # ---------------------------------------------------------------- start
 say "Starting the node"
@@ -147,9 +207,11 @@ docker run -d --name "$CONTAINER" --restart unless-stopped \
   "$IMAGE" >/dev/null
 
 sleep 8
-if ! docker ps --format '{{.Names}}' | grep -qx "$CONTAINER"; then
-  docker logs "$CONTAINER" | tail -n 40
-  fail "the node exited right after start; the log above says why"
+# A container under --restart still shows in docker ps while crash-looping, so inspect its state.
+STATE=$(docker inspect -f '{{.State.Status}} {{.RestartCount}}' "$CONTAINER")
+if [[ "$STATE" != "running 0" ]]; then
+  docker logs --tail 40 "$CONTAINER" 2>&1
+  fail "the node is not running cleanly (state: $STATE); the log above says why"
 fi
 
 cat <<DONE
